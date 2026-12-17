@@ -26,3 +26,31 @@ test('monospaced labels request system fonts available without a network fetch',
   assert.match(style, /--mono:\s*ui-monospace,\s*monospace;/);
   assert.doesNotMatch(style, /IBM Plex Mono|Cascadia Mono/i);
 });
+
+const pages = readdirSync(root).filter(file => file.endsWith('.html'));
+
+// Read the intrinsic size from the WebP header to catch stale markup when a
+// portfolio photo is replaced. The site uses lossy, lossless and extended files.
+function webpSize(file) {
+  const bytes = readFileSync(new URL(file, root));
+  switch (bytes.toString('ascii', 12, 16)) {
+    case 'VP8 ': return [bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff];
+    case 'VP8L': {
+      const packed = bytes.readUInt32LE(21);
+      return [1 + (packed & 0x3fff), 1 + ((packed >>> 14) & 0x3fff)];
+    }
+    case 'VP8X': return [1 + bytes.readUIntLE(24, 3), 1 + bytes.readUIntLE(27, 3)];
+    default: throw Error('Unsupported image ' + file);
+  }
+}
+
+test('every static photo reserves its intrinsic size before loading', () => {
+  for (const page of pages) {
+    for (const [tag] of read(page).matchAll(/<img\b[^>]*>/g)) {
+      const src = tag.match(/\bsrc="([^"]+)"/)?.[1];
+      assert.ok(src, page);
+      const size = ['width', 'height'].map(key => Number(tag.match(new RegExp(key + '="(\\d+)"'))?.[1]));
+      assert.deepEqual(size, webpSize(src), page + ' ' + src);
+    }
+  }
+});
