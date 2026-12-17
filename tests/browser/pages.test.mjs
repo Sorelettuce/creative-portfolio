@@ -73,3 +73,25 @@ browserTest('nested missing paths still show a styled 404 with working project l
   await page.getByRole('heading', { name: 'Selected work' }).waitFor();
   assert.equal(new URL(page.url()).hash, '#work');
 });
+
+browserTest('the non-script hoop diagram uses head styles and hides the inactive controls', async ({ page }) => {
+  await open(page, 'lab.html');
+  assert.equal(await page.locator('head noscript').count(), 1);
+  const plain = await page.context().browser().newContext({ javaScriptEnabled: false, serviceWorkers: 'block' });
+  try {
+    const { readFile } = await import('node:fs/promises');
+    await plain.route('**/*', async route => {
+      const name = new URL(route.request().url()).pathname.split('/').pop();
+      const type = { 'lab.html': 'text/html', 'hoop-fit.webp': 'image/webp', 'styles.css': 'text/css' }[name];
+      if (!type) return route.abort();
+      await route.fulfill({ body: await readFile(new URL('../../' + name, import.meta.url)), contentType: type });
+    });
+    const plainPage = await plain.newPage();
+    await open(plainPage, 'lab.html');
+    assert.ok(await plainPage.locator('noscript img').isVisible());
+    assert.ok(await plainPage.locator('#hoop-controls').isHidden());
+    assert.ok(await plainPage.locator('#hoop-canvas').isHidden());
+  } finally {
+    await plain.close();
+  }
+});
