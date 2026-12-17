@@ -108,7 +108,7 @@ test('public pages are crawlable and the hiring preview retains its noindex inst
   assert.match(robots, /^User-agent: \*\r?$/m);
   assert.match(robots, /^Allow: \/\r?$/m);
   assert.doesNotMatch(robots, /^Disallow: .*review/m);
-  assert.match(read('review.html'), /name="robots" content="noindex,nofollow,noarchive"/);
+  assert.match(read('review.html'), /name="robots" content="noindex,noarchive"/);
 });
 
 test('each portfolio route has one canonical Pages URL, with the home page at the directory root', () => {
