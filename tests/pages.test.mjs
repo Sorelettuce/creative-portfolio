@@ -138,3 +138,9 @@ test('both production studies share the figure layout for diagrams, models and p
   }
   assert.match(read('styles.css'), /\.viewer-figure figcaption/);
 });
+
+test('the listing title explicitly requests text entry with the existing input limit', () => {
+  const field = read('commerce.html').match(/<input [^>]*id="demo-title"[^>]*>/)?.[0];
+  assert.match(field, /type="text"/);
+  assert.match(field, /maxlength="160"/);
+});
