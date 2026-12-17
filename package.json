@@ -1,0 +1,16 @@
+{
+  "name": "creative-portfolio",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^22.22.0 || >=24.8.0"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=2 tests/*.test.mjs tests/browser/*.test.mjs",
+    "thumbnails": "node scripts/build-thumbnails.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "html-validate": "11.29.0"
+  }
+}
