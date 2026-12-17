@@ -192,3 +192,13 @@ test('Replay draws the selected design, announces whole percentages and stops on
   document.visibilitychange();
   assert.equal(tick, undefined);
 });
+
+test('a bare “in” followed by a comma needs specific size context', () => {
+  const check = listingChecker();
+  for (const stock of ['Only 2 in, hurry!', 'Got 2 in, ready to ship.', 'Only 2 in , restocking.']) {
+    assert.match(check(sample + ' Sew-on. ' + stock)[0], /dimension/i, stock);
+  }
+  for (const size of ['Width 2 in,', 'Size: 2 in,', '3 × 2 in,', '3in,', '2 inches,', 'Only 2 in, width 45 mm']) {
+    assert.deepEqual(check(sample + ' Sew-on. ' + size), [], size);
+  }
+});

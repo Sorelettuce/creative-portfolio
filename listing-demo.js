@@ -20,6 +20,10 @@
       // "In" can be a preposition, as in "only 2 in stock".
       if (/\s+in$/i.test(match[0])) {
         const rest = text.slice(match.index + match[0].length);
+        if (/^\s*,/.test(rest)) {
+          const prefix = text.slice(0, match.index + match[0].indexOf(match[1]));
+          if (!/(?:\b(?:size|width|height|length|diameter|measures?)\s*[:=]?|\d\s*(?:x|×|by))\s*$/i.test(prefix)) continue;
+        }
         const nextWord = rest.match(/^\s+([a-z]+)/i)?.[1];
         if (nextWord && !/^(wide|long|tall|high|across|diameter|square|round|size|patch|x|by)$/i.test(nextWord)) continue;
       }
