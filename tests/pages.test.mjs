@@ -54,3 +54,28 @@ test('every static photo reserves its intrinsic size before loading', () => {
     }
   }
 });
+
+test('responsive embroidery photo candidates have accurate widths and preserve the original aspect ratio', () => {
+  const used = new Set();
+  for (const file of ['index.html', 'review.html', 'stitch.html']) {
+    for (const [tag, original] of read(file).matchAll(/<img src="(patch-(?:hero|front-texture|finished|detail)\.webp)"[^>]+>/g)) {
+      // The 3D viewer and its fallback share one full-resolution texture.
+      if (file === 'stitch.html' && original === 'patch-front-texture.webp') continue;
+      assert.match(tag, / sizes="[^"]+"/);
+      const [width, height] = webpSize(original);
+      const candidates = tag.match(/ srcset="([^"]+)"/)[1].split(', ');
+      assert.ok(candidates.length >= 2);
+      for (const candidate of candidates) {
+        const [name, descriptor] = candidate.split(' ');
+        const [w, h] = webpSize(name);
+        assert.equal(descriptor, w + 'w');
+        assert.ok(Math.abs(h - w * height / width) <= 1);
+        if (name !== original) {
+          assert.ok(w < width);
+          used.add(name);
+        }
+      }
+    }
+  }
+  assert.deepEqual(used, new Set(readdirSync(new URL('thumbnails/', root)).map(name => 'thumbnails/' + name)));
+});

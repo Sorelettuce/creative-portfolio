@@ -46,3 +46,17 @@ browserTest('the named filter group exposes a single active choice and updates t
   assert.equal(await page.locator('[data-project]:visible').count(), 1);
   assert.equal(await page.locator('#filter-status').textContent(), '1 project shown');
 });
+
+browserTest('gallery thumbnails use smaller variants and still enlarge the original photo', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 680 });
+  await open(page, 'stitch.html');
+  const link = page.locator('a[href="patch-finished.webp"]');
+  const thumbnail = link.locator('img');
+  await thumbnail.scrollIntoViewIfNeeded();
+  await thumbnail.evaluate(img => img.decode());
+  assert.match(await thumbnail.evaluate(img => img.currentSrc), /thumbnails\/patch-finished-720.webp$/);
+  await link.click();
+  const enlarged = page.locator('dialog.lightbox img');
+  await enlarged.evaluate(img => img.decode());
+  assert.match(await enlarged.evaluate(img => img.currentSrc), /\/patch-finished.webp$/);
+});
