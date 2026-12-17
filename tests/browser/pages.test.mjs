@@ -60,3 +60,16 @@ browserTest('gallery thumbnails use smaller variants and still enlarge the origi
   await enlarged.evaluate(img => img.decode());
   assert.match(await enlarged.evaluate(img => img.currentSrc), /\/patch-finished.webp$/);
 });
+
+browserTest('nested missing paths still show a styled 404 with working project links', async ({ page }) => {
+  const { readFile } = await import('node:fs/promises');
+  const body = await readFile(new URL('../../404.html', import.meta.url));
+  await page.route('**/old/unknown', route => route.fulfill({ status: 404, contentType: 'text/html', body }));
+  const response = await open(page, 'creative-portfolio/old/unknown');
+  assert.equal(response.status(), 404);
+  assert.ok(await page.getByRole('heading', { name: 'Page not found' }).isVisible());
+  assert.ok(await page.evaluate(() => [...document.styleSheets].some(sheet => sheet.cssRules.length)));
+  await page.getByRole('link', { name: 'Browse selected work' }).click();
+  await page.getByRole('heading', { name: 'Selected work' }).waitFor();
+  assert.equal(new URL(page.url()).hash, '#work');
+});
