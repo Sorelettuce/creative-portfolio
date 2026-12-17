@@ -36,3 +36,13 @@ browserTest('close and Escape release the full photo between gallery views', asy
     assert.equal(await dialog.locator('[data-lightbox-caption]').textContent(), '');
   }
 });
+
+browserTest('the named filter group exposes a single active choice and updates the project count', async ({ page }) => {
+  await open(page, 'index.html');
+  const group = page.getByRole('group', { name: 'Filter projects' });
+  assert.equal(await group.getByRole('button', { pressed: true }).innerText(), 'All');
+  await group.getByRole('button', { name: 'Digital fabrication' }).click();
+  assert.equal(await group.getByRole('button', { pressed: true }).innerText(), 'Digital fabrication');
+  assert.equal(await page.locator('[data-project]:visible').count(), 1);
+  assert.equal(await page.locator('#filter-status').textContent(), '1 project shown');
+});
