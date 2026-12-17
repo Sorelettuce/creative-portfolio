@@ -129,7 +129,7 @@ browserTest('an unreadable sequence leaves its poster and an actionable playback
   }));
   await open(page);
   const play = page.locator('#sequence-play');
-  if (await play.isEnabled()) await play.click();
+  await play.click();
   await page.getByText(/Playback could not load/).waitFor();
   assert.ok(await page.locator('#sequence-poster').isVisible());
   assert.ok(await page.locator('#sequence-canvas').isHidden());
@@ -153,4 +153,34 @@ browserTest('the replay scales its drawing buffer for high-DPI screens and resiz
     return el.width === el.clientWidth * devicePixelRatio;
   });
   assert.ok((await quality()).width < desktop.width);
+});
+
+browserTest('the poster needs no atlas until scrubbing, then playback reuses the download', async ({page}) => {
+  let requests = 0;
+  page.on('request', request => {
+    if (request.url().endsWith('-sequence.webp')) requests++;
+  });
+  await open(page);
+  const poster = page.locator('#sequence-poster');
+  await poster.scrollIntoViewIfNeeded();
+  await poster.evaluate(img => img.decode());
+  assert.equal(requests, 0);
+  const slider = page.locator('#sequence-progress');
+  await slider.press('ArrowLeft');
+  await page.locator('#sequence-canvas').waitFor();
+  assert.match(await slider.getAttribute('aria-valuetext'), /^95%/);
+  await page.locator('#sequence-play').click();
+  assert.equal(requests, 1);
+});
+
+browserTest('playback retries a failed download without reloading the page', async ({page}) => {
+  await page.route('**/be-different-sequence.webp', route => route.abort(), {times:1});
+  await open(page);
+  const play = page.locator('#sequence-play');
+  await play.click();
+  await page.getByText(/Press Play to retry/).waitFor();
+  await play.click();
+  await page.locator('#sequence-canvas').waitFor();
+  assert.ok(await page.locator('#sequence-progress').isEnabled());
+  assert.doesNotMatch(await page.locator('#sequence-note').innerText(), /retry/);
 });

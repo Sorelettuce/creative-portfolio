@@ -160,7 +160,7 @@ test('Swatch viewer rebuilds WebGL state, keeps its angle, and resizes without R
 
 test('Replay draws the selected design, announces whole percentages and stops on completion', async () => {
   const draws = [];
-  let tick;
+  let tick, loaded = 0;
   const controls = {
     'sequence-canvas': { width: 400, getContext: () => ({ drawImage: (...args) => draws.push(args) }) },
     'sequence-design': { selectedOptions: [{ textContent: 'Sample', dataset: {
@@ -170,7 +170,7 @@ test('Replay draws the selected design, announces whole percentages and stops on
     'sequence-details': {}, 'sequence-note': {}, 'sequence-play': {},
   };
   const document = mount('stitch-sequence.js', controls, {
-    Image: class { async decode() {} },
+    Image: class { async decode() { loaded++; } },
     setInterval(fn) { tick = fn; return 1; },
     clearInterval() { tick = undefined; },
   });
@@ -179,7 +179,9 @@ test('Replay draws the selected design, announces whole percentages and stops on
   const play = controls['sequence-play'];
   assert.equal(slider.disabled, false);
   assert.match(controls['sequence-details'].textContent, /4,334 playback stitches/);
-  play.click();
+  assert.equal(loaded, 0);
+  await play.click();
+  assert.equal(loaded, 1);
   for (let step = 0; step <= 20; step++) {
     if (step) tick();
     const count = Math.round(4334 * step / 20).toLocaleString('en-US');
