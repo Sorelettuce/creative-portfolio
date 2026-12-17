@@ -98,10 +98,11 @@
     button.addEventListener('click', () => setView(button.dataset.patchView));
   }
   zoom.addEventListener('input', () => setZoom(Number(zoom.value)));
-  reset.addEventListener('click', () => {
+  function resetView() {
     setView('overview');
     setZoom(defaultZoom);
-  });
+  }
+  reset.addEventListener('click', resetView);
   setZoom(defaultZoom);
   selectPreset(currentPreset);
   canvas.style.touchAction = 'none';
@@ -149,7 +150,10 @@
   canvas.addEventListener('keydown', (event) => {
     if (!draw || event.ctrlKey || event.altKey || event.metaKey) return;
     const rotations = { ArrowLeft: [-9, 0], ArrowRight: [9, 0], ArrowUp: [0, -9], ArrowDown: [0, 9] };
-    if (rotations[event.key]) {
+    if (event.key === 'Home') {
+      event.preventDefault();
+      resetView();
+    } else if (rotations[event.key]) {
       event.preventDefault();
       if (event.shiftKey && Number(zoom.value) > 125) movePan(...rotations[event.key].map((angle) => angle * 2.5));
       else rotate(...rotations[event.key].map((angle) => angle * radians));

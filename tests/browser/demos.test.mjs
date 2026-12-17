@@ -184,3 +184,16 @@ browserTest('playback retries a failed download without reloading the page', asy
   assert.ok(await page.locator('#sequence-progress').isEnabled());
   assert.doesNotMatch(await page.locator('#sequence-note').innerText(), /retry/);
 });
+
+browserTest('Home restores the starting view and default zoom from the viewer keyboard', async ({page}) => {
+  await open(page);
+  const canvas = page.locator('#patch-canvas');
+  await canvas.waitFor();
+  await canvas.press('ArrowRight');
+  await canvas.press('=');
+  await canvas.press('Home');
+  assert.equal(await page.locator('#patch-zoom').inputValue(), '115');
+  assert.match(await page.locator('#patch-view-status').innerText(), /Rotation -18°, tilt 13°.*zoom 115%/);
+  assert.match(await page.locator('#patch-instructions').innerText(), /Home/);
+  assert.equal(await canvas.evaluate(c => document.activeElement === c), true);
+});
