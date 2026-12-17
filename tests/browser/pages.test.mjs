@@ -95,3 +95,12 @@ browserTest('the non-script hoop diagram uses head styles and hides the inactive
     await plain.close();
   }
 });
+
+browserTest('the hoop centering checkbox has a single working label', async ({ page }) => {
+  await open(page, 'lab.html');
+  const checkbox = page.getByRole('checkbox', { name: 'Center the design in the field' });
+  assert.equal(await checkbox.evaluate(input => input.labels.length), 1);
+  assert.equal(await checkbox.evaluate(input => input.labels[0].hasAttribute('for') && input.labels[0].contains(input)), false);
+  await page.getByText('Center the design in the field').click();
+  assert.ok(await checkbox.isChecked());
+});
