@@ -202,3 +202,16 @@ test('a bare “in” followed by a comma needs specific size context', () => {
     assert.deepEqual(check(sample + ' Sew-on. ' + size), [], size);
   }
 });
+
+test('heat seal, adhesive and peel-and-stick count, but warnings and exclusions do not', () => {
+  const check = listingChecker();
+  const text = sample + ' Width 3 inches. ';
+  for (const backing of ['Heat-seal','Heat sealed','Adhesive','Self-adhesive','Peel-and-stick','Peel & stick',
+    'Do not iron on. Use the sew-on backing.', 'Sewn on, no adhesive.']) {
+    assert.deepEqual(check(text + backing), [], backing);
+  }
+  for (const warning of ['Do not iron on.', 'Don’t iron-on.', 'Never iron on.', 'No adhesive backing.',
+    'Not an iron-on patch.', 'Iron-on backing is not available.', 'Not suitable for heat seal.']) {
+    assert.match(check(text + warning)[0], /backing/i, warning);
+  }
+});

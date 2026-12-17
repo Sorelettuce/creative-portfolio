@@ -6,7 +6,19 @@
   if (!form || !titleInput || !descriptionInput || !feedback) return;
 
   const patch = /\bpatch(?:es)?\b/i;
-  const backing = /\b(?:(?:iron(?:ed)?|sewn?)[ -]?on|hook[ -]+(?:back(?:ed|ing)|(?:and|&)[ -]+loop)|velcro)\b/i;
+  const backing = /\b(?:(?:iron(?:ed)?|sewn?)[ -]?on|hook[ -]+(?:back(?:ed|ing)|(?:and|&)[ -]+loop)|velcro|heat[ -]?seal(?:ed)?|(?:self[ -]?)?adhesive|peel[ -]+(?:and|&)[ -]+stick)\b/gi;
+
+  function hasBacking(text) {
+    for (const match of text.matchAll(backing)) {
+      const before = text.slice(0, match.index);
+      // Care warnings are not a description of the backing on offer.
+      if (/\b(?:not|no|never|don['’]t|cannot|can['’]t|without|avoid)(?:\s+(?:an?|the|be|use|to|for|suitable|available|ever|directly))*\s*$/i.test(before)) continue;
+      const after = text.slice(match.index + match[0].length);
+      if (/^\s+(?:backing\s+)?(?:is\s+)?(?:unavailable|not\s+(?:included|available|offered|supported))/i.test(after)) continue;
+      return true;
+    }
+    return false;
+  }
 
   function hasMeasurement(description) {
     // Normalize fraction glyphs and inch marks without changing the seller's text.
@@ -41,7 +53,7 @@
     if (description.length < 75) {
       notes.push('Add enough detail for a buyer to identify the design and its intended use.');
     }
-    if (patch.test(`${title} ${description}`) && !backing.test(description)) {
+    if (patch.test(`${title} ${description}`) && !hasBacking(description)) {
       notes.push('Specify the actual backing in the description, such as sew-on or iron-on.');
     }
     if (!hasMeasurement(description)) {
