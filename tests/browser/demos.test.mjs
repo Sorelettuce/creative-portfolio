@@ -66,3 +66,18 @@ browserTest('keyboard rotation and panning announce the changed view inside an i
   await view.press('Tab');
   assert.ok(await page.getByRole('button', {name:'Front',exact:true}).evaluate(el => el.matches(':focus')));
 });
+
+browserTest('the listing check keeps its heading when feedback changes', async ({ page }) => {
+  await open(page,'commerce.html');
+  const check = page.getByRole('button',{name:'Check listing'});
+  const heading = page.getByRole('heading',{name:'Review feedback'});
+  await check.click();
+  assert.ok(await heading.isVisible());
+  assert.match(await page.locator('#listing-feedback').innerText(), /3 details/);
+  await page.locator('#demo-description').fill(
+    'A 3-inch embroidered blue heron sew-on patch suitable for a favorite backpack or denim jacket.'
+  );
+  await check.click();
+  assert.ok(await heading.isVisible());
+  assert.match(await page.locator('#listing-feedback').innerText(), /passed/);
+});
