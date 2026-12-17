@@ -101,3 +101,12 @@ browserTest('the hoop chart redraws the current measurements after Manrope loads
   await loaded;
   await page.waitForFunction(() => window.labelsAfterLoad.includes('96.0 × 96.2 mm'));
 });
+
+browserTest('hoop feedback uses a single status announcement that updates on recentering', async ({page}) => {
+  await open(page,'lab.html');
+  const status = page.getByRole('status');
+  assert.equal(await status.getAttribute('aria-live'), null);
+  assert.match(await status.innerText(), /Out of bounds/);
+  await page.locator('#hoop-center').check();
+  assert.match(await status.innerText(), /minimum clearance/);
+});
