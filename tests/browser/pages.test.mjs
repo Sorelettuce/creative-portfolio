@@ -18,3 +18,21 @@ browserTest('the gallery opens an image from the selected link, with no empty im
     assert.ok(await dialog.isVisible());
   }
 });
+
+browserTest('close and Escape release the full photo between gallery views', async ({ page }) => {
+  await open(page, 'brand.html');
+  const photos = page.locator('.lightbox-trigger');
+  const dialog = page.locator('dialog.lightbox');
+  const image = dialog.locator('img');
+  for (const i of [0, 1]) {
+    const link = photos.nth(i);
+    await link.click();
+    assert.equal(await image.getAttribute('src'), await link.evaluate(a => a.href));
+    const photo = await image.elementHandle();
+    if (i === 0) await page.getByRole('button', { name: 'Close' }).click();
+    else await page.keyboard.press('Escape');
+    await image.waitFor({ state: 'detached' });
+    assert.equal(await photo.getAttribute('src'), null);
+    assert.equal(await dialog.locator('[data-lightbox-caption]').textContent(), '');
+  }
+});

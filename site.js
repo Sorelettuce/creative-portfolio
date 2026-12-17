@@ -41,6 +41,14 @@
     });
   }
 
+  lightbox.addEventListener('close', () => {
+    if (lightbox.open) return; // A new photo may have opened before the close event.
+    lightboxImage.remove();
+    lightboxImage.removeAttribute('src');
+    lightboxImage.alt = '';
+    lightboxCaption.textContent = '';
+  });
+
   lightbox.addEventListener('click', (event) => {
     if (event.target === lightbox) lightbox.close();
   });
