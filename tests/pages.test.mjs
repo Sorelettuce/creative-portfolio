@@ -11,3 +11,12 @@ test('both routes to the hiring page use the same project review name as the des
   for (const [, text] of links) assert.match(text, /project review/i);
   assert.match(read('review.html'), /<title>Project review \| Jennifer Raymond<\/title>/);
 });
+
+test('the embroidery project card describes the viewer and stitch playback on its linked page', () => {
+  const card = read('index.html').match(/<a [^>]*data-project="make web" href="stitch.html">([\s\S]+?)<\/a>/)[1];
+  assert.match(card, /[Rr]otate.*replay/);
+  assert.doesNotMatch(card, /two archived embroidery exports/);
+  const study = read('stitch.html');
+  assert.match(study, /id="patch-canvas"/);
+  assert.match(study, /id="sequence-canvas"/);
+});
