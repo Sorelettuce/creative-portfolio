@@ -110,3 +110,15 @@ browserTest('hoop feedback uses a single status announcement that updates on rec
   await page.locator('#hoop-center').check();
   assert.match(await status.innerText(), /minimum clearance/);
 });
+
+browserTest('visible zoom instructions name the working plus and minus keys', async ({page}) => {
+  await open(page);
+  const canvas = page.locator('#patch-canvas');
+  const zoom = page.locator('#patch-zoom');
+  await canvas.waitFor();
+  assert.match(await page.locator('#patch-instructions').innerText(), /\+ and − keys/);
+  await canvas.press('Shift+=');
+  assert.equal(await zoom.inputValue(), '125');
+  await canvas.press('-');
+  assert.equal(await zoom.inputValue(), '115');
+});
