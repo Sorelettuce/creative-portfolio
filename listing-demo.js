@@ -6,13 +6,32 @@
   if (!form || !titleInput || !descriptionInput || !feedback) return;
 
   const patch = /\bpatch(?:es)?\b/i;
-  const backing = /\b(?:iron[\s-]+on|sew[\s-]+on|hook[\s-]+(?:and|&)\s+loop|velcro)\b/i;
-  const measurements = /\d\s*(?:mm\b|cm\b|in(?:ch(?:es)?)?\b|["″])/i;
+  const backing = /\b(?:(?:iron(?:ed)?|sewn?)[ -]?on|hook[ -]+(?:back(?:ed|ing)|(?:and|&)[ -]+loop)|velcro)\b/i;
+
+  function hasMeasurement(description) {
+    // Normalize fraction glyphs and inch marks without changing the seller's text.
+    const text = description.normalize('NFKC')
+      .replaceAll('⁄', '/').replaceAll('′′', '"')
+      .replace(/(\d)-(?=\d+\/\d+)/g, '$1 ');
+    const measurements = /(?:^|[^\d./-])(\d+(?:\/\d+)?|\d*\.\d+)\s*-?\s*(?:["”]|(?:mm|cm|(?:milli|centi)met(?:er|re)s?|inch(?:es)?|in)\b)/gi;
+    for (const match of text.matchAll(measurements)) {
+      const [amount, divisor = 1] = match[1].split('/').map(Number);
+      if (!(amount > 0 && divisor > 0)) continue;
+      // "In" can be a preposition, as in "only 2 in stock".
+      if (/\s+in$/i.test(match[0])) {
+        const rest = text.slice(match.index + match[0].length);
+        const nextWord = rest.match(/^\s+([a-z]+)/i)?.[1];
+        if (nextWord && !/^(wide|long|tall|high|across|diameter|square|round|size|patch|x|by)$/i.test(nextWord)) continue;
+      }
+      return true;
+    }
+    return false;
+  }
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const title = titleInput.value.trim();
-    const description = descriptionInput.value.trim().replace(/\s+/g, ' ');
+    const description = descriptionInput.value.trim().replace(/\s+/g, ' ').replace(/[‐‑–]/g, '-');
     const notes = [];
 
     if (description.length < 75) {
@@ -21,7 +40,7 @@
     if (patch.test(`${title} ${description}`) && !backing.test(description)) {
       notes.push('Specify the actual backing in the description, such as sew-on or iron-on.');
     }
-    if (!measurements.test(description)) {
+    if (!hasMeasurement(description)) {
       notes.push('Include the verified dimensions with units in the description.');
     }
 

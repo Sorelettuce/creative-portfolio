@@ -28,7 +28,7 @@
   function draw() {
     const step = Number(slider.value);
     const stitchCount = Number(picker.selectedOptions[0].dataset.stitches);
-    const percent = `${step / steps * 100}%`;
+    const percent = `${Math.round(100 * step / steps)}%`;
     const reached = Math.round(stitchCount * step / steps).toLocaleString('en-US');
     progress.textContent = `${percent} · ${reached} stitches`;
     slider.setAttribute('aria-valuetext', `${percent}, ${reached} stitches`);

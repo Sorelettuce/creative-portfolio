@@ -10,7 +10,14 @@
   const count = document.getElementById('stitch-count');
   const angle = document.getElementById('stitch-angle');
 
+  let ready = false;
+  let tilt = -.36;
+  let pointer = null;
+  let rotationUniform, scaleUniform;
+
   function showFallback() {
+    ready = false;
+    pointer = null;
     canvas.hidden = true;
     fallback.hidden = false;
     controls.hidden = true;
@@ -50,17 +57,6 @@
     gl.compileShader(result);
     if (!gl.getShaderParameter(result, gl.COMPILE_STATUS)) throw new Error('Shader unavailable');
     return result;
-  }
-
-  const program = gl.createProgram();
-  try {
-    gl.attachShader(program, shader(gl.VERTEX_SHADER, vertexSource));
-    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, fragmentSource));
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Program unavailable');
-  } catch {
-    showFallback();
-    return;
   }
 
   const surface = [];
@@ -138,24 +134,45 @@
   }
 
   const vertices = new Float32Array([...surface, ...strands]);
-  const vertexBuffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
-  gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
-  gl.useProgram(program);
-
-  for (const [attribute, offset] of [['point', 0], ['tint', 12]]) {
-    const location = gl.getAttribLocation(program, attribute);
-    gl.enableVertexAttribArray(location);
-    gl.vertexAttribPointer(location, 3, gl.FLOAT, false, 24, offset);
+  // Context restoration invalidates every GPU object. Keep the CPU mesh
+  // and user controls, and recreate only the program and its bindings.
+  function startRenderer() {
+    try {
+      const program = gl.createProgram();
+      for (const [type, source] of [[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragmentSource]]) {
+        const compiled = shader(type, source);
+        gl.attachShader(program, compiled);
+        gl.deleteShader(compiled);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Program unavailable');
+      gl.useProgram(program);
+      const vertexBuffer = gl.createBuffer();
+      if (!vertexBuffer) throw new Error('Buffer unavailable');
+      gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+      for (const [attribute, offset] of [['point', 0], ['tint', 12]]) {
+        const location = gl.getAttribLocation(program, attribute);
+        gl.enableVertexAttribArray(location);
+        gl.vertexAttribPointer(location, 3, gl.FLOAT, false, 24, offset);
+      }
+      rotationUniform = gl.getUniformLocation(program, 'rotation');
+      scaleUniform = gl.getUniformLocation(program, 'scale');
+      gl.enable(gl.DEPTH_TEST);
+      gl.clearColor(.062, .09, .071, 1);
+    } catch {
+      showFallback();
+      return;
+    }
+    ready = true;
+    canvas.hidden = false;
+    fallback.hidden = true;
+    controls.hidden = false;
+    render();
   }
-  const rotationUniform = gl.getUniformLocation(program, 'rotation');
-  const scaleUniform = gl.getUniformLocation(program, 'scale');
-  gl.enable(gl.DEPTH_TEST);
-  gl.clearColor(.062, .09, .071, 1);
 
-  let tilt = -.36;
-  let pointer = null;
   function render() {
+    if (!ready) return;
     const bounds = canvas.getBoundingClientRect();
     if (bounds.width === 0 || bounds.height === 0) return;
     const density = Math.min(window.devicePixelRatio || 1, 2);
@@ -188,6 +205,7 @@
     render();
   });
   canvas.addEventListener('pointerdown', (event) => {
+    if (!ready) return;
     pointer = { x: event.clientX, y: event.clientY };
     canvas.setPointerCapture(event.pointerId);
   });
@@ -200,7 +218,15 @@
     render();
   });
   canvas.addEventListener('lostpointercapture', () => { pointer = null; });
-  canvas.addEventListener('webglcontextlost', showFallback);
-  new ResizeObserver(render).observe(canvas);
-  render();
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    showFallback();
+  });
+  canvas.addEventListener('webglcontextrestored', startRenderer);
+  if (typeof window.ResizeObserver === 'function') {
+    new window.ResizeObserver(render).observe(canvas);
+  } else {
+    window.addEventListener('resize', render);
+  }
+  startRenderer();
 })();

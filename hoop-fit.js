@@ -39,18 +39,30 @@
       bottom: minY + hoopH / 2
     };
     const minimum = Math.min(...Object.values(margins));
-    const limiting = Object.keys(margins).filter((edge) => Math.abs(margins[edge] - minimum) < 0.01);
-    return { source, hoopW, hoopH, dx, dy, minX, maxX, minY, maxY, minimum, limiting };
+    return { source, hoopW, hoopH, dx, dy, minX, maxX, minY, maxY, minimum, margins };
+  }
+
+  function describeOverflow(margins) {
+    // Opposite sides can cross the field by equal amounts. Group them while
+    // still reporting both axes when one is farther out than the other.
+    const groups = new Map();
+    for (const [edge, margin] of Object.entries(margins)) {
+      if (margin >= -0.0001) continue;
+      const distance = mm(-margin);
+      if (!groups.has(distance)) groups.set(distance, []);
+      groups.get(distance).push(edge);
+    }
+    const list = new Intl.ListFormat('en-US');
+    return [...groups].map(([distance, edges]) => `${distance} mm on the ${list.format(edges)}`).join(', ');
   }
 
   function update() {
     current = measure();
-    const { source, hoopW, hoopH, dx, dy, minimum, limiting } = current;
+    const { source, hoopW, hoopH, dx, dy, minimum, margins } = current;
     const over = minimum < -0.0001;
-    const edges = new Intl.ListFormat('en-US', { type: 'conjunction' }).format(limiting);
     status.dataset.state = over ? 'overflow' : 'fit';
     result.textContent = over
-      ? `Out of bounds by ${mm(-minimum)} mm on the ${edges}.`
+      ? `Out of bounds by ${describeOverflow(margins)}.`
       : `Fits with ${mm(Math.max(0, minimum))} mm minimum clearance.`;
     const placement = centerInput.checked
       ? ` Recentered by ${signed(dx)} mm on X and ${signed(dy)} mm on Y.`
