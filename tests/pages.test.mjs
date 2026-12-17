@@ -86,3 +86,19 @@ test('each portfolio page points to the local monogram favicon', () => {
     assert.match(read(file), /<link rel="icon" type="image\/svg\+xml" href="(?:\/creative-portfolio\/)?favicon\.svg">/, file);
   }
 });
+
+test('share cards describe the current page and link to the published project and real photo', () => {
+  const base = 'https://sorelettuce.github.io/creative-portfolio/';
+  const image = readFileSync(new URL('share.jpg', root));
+  assert.equal(image.readUInt16BE(0), 0xffd8);
+  for (const name of pages.filter(page => page !== '404.html')) {
+    const html = read(name);
+    const tags = Object.fromEntries([...html.matchAll(/property="og:([^"]+)" content="([^"]+)"/g)].map(([, k, v]) => [k,v]));
+    assert.equal(tags.title, html.match(/<title>([^<]+)<\/title>/)[1]);
+    assert.equal(tags.description, html.match(/name="description" content="([^"]+)"/)[1]);
+    assert.equal(tags.url, base + (name === 'index.html' ? '' : name));
+    assert.equal(tags.type, 'website');
+    assert.equal(tags.image, base + 'share.jpg');
+    assert.ok(tags['image:alt']);
+  }
+});

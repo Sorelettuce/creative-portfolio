@@ -14,3 +14,9 @@ for (const photo of ['hero', 'front-texture', 'detail', 'finished']) {
     ], { cwd });
   }
 }
+
+// Shared JPEG for link preview crawlers without WebP support.
+execFileSync(process.env.MAGICK_BIN || 'magick', [
+  'patch-hero.webp', '-strip', '-resize', '760x>', '-interlace', 'Plane', '-quality', '70',
+  'share.jpg'
+], { cwd });
