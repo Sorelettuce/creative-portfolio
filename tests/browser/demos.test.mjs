@@ -197,3 +197,30 @@ browserTest('Home restores the starting view and default zoom from the viewer ke
   assert.match(await page.locator('#patch-instructions').innerText(), /Home/);
   assert.equal(await canvas.evaluate(c => document.activeElement === c), true);
 });
+
+browserTest('printed stitch totals and hoop dimensions agree with playback and the measured exports', async ({page}) => {
+  const markup = await (await open(page)).text();
+  const printed = id => markup.match(new RegExp(`id="${id}"[^>]*>([^<]+)<`))[1];
+  const designs = page.locator('#sequence-design');
+  const dimensions = await designs.locator('option').first().getAttribute('data-dimensions');
+  for (const id of ['sequence-details', 'sequence-value']) {
+    assert.equal(await page.locator('#' + id).textContent(), printed(id));
+  }
+  const options = await designs.locator('option').evaluateAll(nodes => nodes.map(option => option.dataset));
+  for (const [index, option] of options.entries()) {
+    await designs.selectOption({index});
+    const count = Number(option.stitches).toLocaleString('en-US');
+    assert.equal(await page.locator('#sequence-details').textContent(), `${option.format} · ${option.dimensions} mm · ${count} playback stitches`);
+    assert.equal(await page.locator('#sequence-value').textContent(), `100% · ${count} stitches`);
+  }
+  await open(page, 'lab.html');
+  const choices = page.locator('#hoop-export');
+  for (const [index, label] of (await choices.locator('option').allTextContents()).entries()) {
+    await choices.selectOption({index});
+    const detail = await page.locator('#hoop-detail').textContent();
+    const measurement = label.split(' · ').at(-1);
+    assert.ok(detail.includes(measurement), measurement);
+    assert.doesNotMatch(detail, /stitches|commands/i);
+    if (!index) assert.equal(measurement, dimensions + ' mm');
+  }
+});
