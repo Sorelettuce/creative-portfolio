@@ -183,8 +183,8 @@ section[id] { scroll-margin-top: 1rem; }
 .viewer-controls p { font-size: .9rem; color: #c9d4c7; }
 .viewer-controls .hoop-checkbox { display: flex; gap: .55rem; align-items: start; margin: 0; cursor: pointer; }
 .hoop-checkbox input { flex: 0 0 auto; width: 1.1rem; height: 1.1rem; margin: .22rem 0 0; accent-color: var(--green); }
-.hoop-figure { min-width: 0; }
-.hoop-figure figcaption, .hoop-band noscript p { color: #c9d4c7; margin-top: .65rem; font-size: .88rem; }
+.viewer-figure { min-width: 0; }
+.viewer-figure figcaption, .hoop-band noscript p { color: #c9d4c7; margin-top: .65rem; font-size: .88rem; }
 .hoop-status { padding: .75rem .8rem; border-left: 3px solid #eea88e; border-radius: 4px; background: #141b16; font-variant-numeric: tabular-nums; }
 .hoop-status[data-state='fit'] { border-color: var(--green); }
 #hoop-result { color: #ffe2d4; font-weight: 800; font-size: 1.04rem; margin-bottom: .26rem; }

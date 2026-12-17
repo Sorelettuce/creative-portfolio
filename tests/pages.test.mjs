@@ -129,3 +129,12 @@ test('review thumbnails identify the pictured interface, colors or mark rather t
   assert.match(photos.get('game-cover.webp'), /merge board/i);
   assert.match(photos.get('brand-cover.webp'), /heart.*wordmark/i);
 });
+
+test('both production studies share the figure layout for diagrams, models and playback', () => {
+  for (const page of ['stitch.html', 'lab.html']) {
+    const figures = [...read(page).matchAll(/<figure class="([^"]+)">\s*<div class="viewer-stage/g)];
+    assert.ok(figures.length, page);
+    for (const [, name] of figures) assert.equal(name, 'viewer-figure');
+  }
+  assert.match(read('styles.css'), /\.viewer-figure figcaption/);
+});
