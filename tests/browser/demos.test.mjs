@@ -42,3 +42,13 @@ browserTest('the product photo stays usable when WebGL is unavailable', async ({
   assert.ok(await page.locator('#patch-controls').isHidden());
   assert.ok(await page.locator('#patch-canvas').isHidden());
 });
+
+browserTest('each range has a stable label and a separate associated output', async ({page}) => {
+  await open(page);
+  for (const [id, name] of [['patch-zoom','Zoom'],['sequence-progress','Progress']]) {
+    const field = page.locator('#' + id);
+    assert.deepEqual(await field.evaluate(input => Array.from(input.labels, label => label.textContent)), [name]);
+    assert.equal(await page.locator('output[for="' + id + '"]').count(), 1);
+    assert.equal(await page.locator('label[for="' + id + '"] output').count(), 0);
+  }
+});
