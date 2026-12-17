@@ -36,7 +36,14 @@
 
     const sourceX = step % columns * tile;
     const sourceY = Math.floor(step / columns) * tile;
-    context.drawImage(atlas, sourceX, sourceY, tile, tile, 0, 0, tile, tile);
+    // The source tiles are always 400px. Only the drawing buffer scales.
+    const size = Math.round((canvas.clientWidth || tile) * Math.min(globalThis.devicePixelRatio || 1, 3));
+    if (canvas.width !== size || canvas.height !== size) {
+      canvas.width = size;
+      canvas.height = size;
+      context.imageSmoothingQuality = 'high';
+    }
+    context.drawImage(atlas, sourceX, sourceY, tile, tile, 0, 0, size, size);
     canvas.setAttribute('aria-label', `${picker.selectedOptions[0].textContent} stitch sequence at ${percent}`);
   }
 
@@ -73,9 +80,9 @@
       const loaded = await loadImage(source);
       if (token !== request) return;
       atlas = loaded;
-      draw();
       canvas.hidden = false;
       poster.hidden = true;
+      draw();
       slider.disabled = false;
       play.disabled = false;
     } catch {
@@ -107,5 +114,7 @@
     if (document.hidden) stop();
   });
 
+  if (globalThis.ResizeObserver) new ResizeObserver(draw).observe(canvas);
+  globalThis.addEventListener?.('resize', draw);
   selectDesign();
 })();

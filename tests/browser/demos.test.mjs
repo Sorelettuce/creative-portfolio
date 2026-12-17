@@ -135,3 +135,22 @@ browserTest('an unreadable sequence leaves its poster and an actionable playback
   assert.ok(await page.locator('#sequence-canvas').isHidden());
   assert.ok(await page.locator('#sequence-progress').isDisabled());
 });
+
+browserTest('the replay scales its drawing buffer for high-DPI screens and resizing', async ({page}) => {
+  await open(page);
+  await page.locator('#sequence-play').click();
+  const canvas = page.locator('#sequence-canvas');
+  await canvas.waitFor();
+  const quality = () => canvas.evaluate(el => ({
+    width: el.width, height: el.height, expected: el.clientWidth * devicePixelRatio
+  }));
+  const desktop = await quality();
+  assert.equal(desktop.width, desktop.expected);
+  assert.equal(desktop.height, desktop.expected);
+  await page.setViewportSize({width:375,height:700});
+  await page.waitForFunction(() => {
+    const el = document.querySelector('#sequence-canvas');
+    return el.width === el.clientWidth * devicePixelRatio;
+  });
+  assert.ok((await quality()).width < desktop.width);
+});
