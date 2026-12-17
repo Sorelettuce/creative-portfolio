@@ -244,6 +244,9 @@
   sizeSelect.addEventListener('change', update);
   centerInput.addEventListener('change', update);
   update();
+  // Canvas text is rasterized once. Repaint the current selection when the
+  // font finishes loading, including after a failed request falls back.
+  if (context && document.fonts) document.fonts.ready.then(draw);
   if (context && 'ResizeObserver' in window) {
     new ResizeObserver(draw).observe(canvas);
   } else if (context) {

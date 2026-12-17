@@ -81,3 +81,23 @@ browserTest('the listing check keeps its heading when feedback changes', async (
   assert.ok(await heading.isVisible());
   assert.match(await page.locator('#listing-feedback').innerText(), /passed/);
 });
+
+browserTest('the hoop chart redraws the current measurements after Manrope loads', async ({page}) => {
+  let release;
+  const gate = new Promise(resolve => {release = resolve;});
+  await page.route('**/manrope.woff2', async route => {await gate; await route.fallback();});
+  await page.addInitScript(() => {
+    window.labelsAfterLoad = [];
+    const paint = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function(label, ...args) {
+      if ([...document.fonts].some(font => font.family === 'Manrope' && font.status === 'loaded')) window.labelsAfterLoad.push(label);
+      paint.call(this, label, ...args);
+    };
+  });
+  const loaded = open(page, 'lab.html');
+  await page.locator('#hoop-export').selectOption('large');
+  assert.deepEqual(await page.evaluate(() => window.labelsAfterLoad), []);
+  release();
+  await loaded;
+  await page.waitForFunction(() => window.labelsAfterLoad.includes('96.0 × 96.2 mm'));
+});
