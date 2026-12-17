@@ -26,7 +26,7 @@
   const lightbox = document.querySelector('.lightbox');
   if (!lightbox || typeof lightbox.showModal !== 'function') return;
 
-  const lightboxImage = lightbox.querySelector('img');
+  const lightboxImage = new Image();
   const lightboxCaption = lightbox.querySelector('[data-lightbox-caption]');
   for (const link of document.querySelectorAll('.lightbox-trigger')) {
     link.addEventListener('click', (event) => {
@@ -35,6 +35,7 @@
       const thumbnail = link.querySelector('img');
       lightboxImage.src = link.href;
       lightboxImage.alt = thumbnail.alt;
+      lightbox.append(lightboxImage);
       lightboxCaption.textContent = link.closest('figure').querySelector('figcaption strong').textContent;
       lightbox.showModal();
     });
