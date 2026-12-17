@@ -11,14 +11,13 @@
 
   // Header extents in millimeters. The portfolio contains no stitch coordinates.
   const exports = {
-    small: { minX: -49.4, maxX: 26.8, minY: -38.1, maxY: 38.1, stitches: 4418 },
-    large: { minX: -48.0, maxX: 48.0, minY: -48.1, maxY: 48.1, stitches: 5507 }
+    small: { minX: -49.4, maxX: 26.8, minY: -38.1, maxY: 38.1 },
+    large: { minX: -48.0, maxX: 48.0, minY: -48.1, maxY: 48.1 }
   };
   const archivedMaxX = Math.max(...Object.values(exports).flatMap(({ minX, maxX }) => [-minX, maxX]));
   const archivedMaxY = Math.max(...Object.values(exports).flatMap(({ minY, maxY }) => [-minY, maxY]));
   const hoopSizes = { '90x90': [90, 90], '100x100': [100, 100], '130x180': [130, 180] };
   const context = canvas.getContext('2d');
-  const number = new Intl.NumberFormat('en-US');
   const mm = (value) => value.toFixed(1);
   const signed = (value) => `${value < -0.05 ? '−' : value > 0.05 ? '+' : ''}${mm(Math.abs(value))}`;
   let current;
@@ -67,7 +66,7 @@
     const placement = centerInput.checked
       ? ` Recentered by ${signed(dx)} mm on X and ${signed(dy)} mm on Y.`
       : ' Using the saved origin.';
-    detail.textContent = `DST header: ${mm(source.maxX - source.minX)} × ${mm(source.maxY - source.minY)} mm, ${number.format(source.stitches)} stitches. Nominal hoop: ${hoopW} × ${hoopH} mm.${placement}`;
+    detail.textContent = `DST header: ${mm(source.maxX - source.minX)} × ${mm(source.maxY - source.minY)} mm. Nominal hoop: ${hoopW} × ${hoopH} mm.${placement}`;
     canvas.setAttribute('aria-label', `Plan view of the measured DST envelope and nominal hoop. ${result.textContent}`);
     if (context) draw();
   }
@@ -221,7 +220,7 @@
     const titleY = Math.max(38, height / 2 - 129);
     label('DST HEADER ENVELOPE', sidebar, titleY, hoopLine, 10, 750);
     label(`${mm(source.maxX - source.minX)} × ${mm(source.maxY - source.minY)} mm`, sidebar, titleY + 32, paper, 22, 750);
-    label(`${number.format(source.stitches)} stitches`, sidebar, titleY + 57, '#abc2ad', 13);
+    label('Archived design bounds', sidebar, titleY + 57, '#abc2ad', 13);
     line(sidebar, titleY + 79, width - 26, titleY + 79, '#3c5041');
     label(minimum < 0 ? `${mm(-minimum)} mm overflow` : `${mm(minimum)} mm clearance`, sidebar, titleY + 101, minimum < 0 ? warning : paper, 15, 750);
     const legend = [

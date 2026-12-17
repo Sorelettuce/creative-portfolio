@@ -83,6 +83,9 @@ test('Hoop readout reports every overflowing side and updates without a canvas',
     controls['hoop-center'].checked = centered;
     controls['hoop-center'].change();
     const message = controls['hoop-result'].textContent;
+    const bounds = controls['hoop-detail'].textContent;
+    assert.ok(bounds.includes(design === 'small' ? '76.2 × 76.2 mm' : '96.0 × 96.2 mm'));
+    assert.doesNotMatch(bounds, /stitches/i, 'the hoop comparison has dimensions only');
     assert.ok(controls['hoop-canvas']['aria-label'].includes(message));
     return message;
   };
