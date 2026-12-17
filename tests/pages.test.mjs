@@ -110,3 +110,12 @@ test('public pages are crawlable and the hiring preview retains its noindex inst
   assert.doesNotMatch(robots, /^Disallow: .*review/m);
   assert.match(read('review.html'), /name="robots" content="noindex,nofollow,noarchive"/);
 });
+
+test('each portfolio route has one canonical Pages URL, with the home page at the directory root', () => {
+  for (const page of pages.filter(file => file !== '404.html')) {
+    const links = [...read(page).matchAll(/<link rel="canonical" href="([^"]+)">/g)];
+    assert.equal(links.length, 1, page);
+    const canonical = 'https://sorelettuce.github.io/creative-portfolio/' + (page === 'index.html' ? '' : page);
+    assert.equal(links[0][1], canonical);
+  }
+});
