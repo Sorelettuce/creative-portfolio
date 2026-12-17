@@ -52,3 +52,17 @@ browserTest('each range has a stable label and a separate associated output', as
     assert.equal(await page.locator('label[for="' + id + '"] output').count(), 0);
   }
 });
+
+browserTest('keyboard rotation and panning announce the changed view inside an interactive canvas', async ({page}) => {
+  await open(page);
+  const view = page.getByRole('application', {name:/Rotatable model/});
+  const live = page.locator('#patch-view-status');
+  await view.press('ArrowRight');
+  assert.match(await live.innerText(), /Rotation -9°, tilt 13°/);
+  await view.press('=');
+  await view.press('=');
+  await view.press('Shift+ArrowRight');
+  assert.match(await live.innerText(), /zoom 135%.*Horizontal offset [1-9]/);
+  await view.press('Tab');
+  assert.ok(await page.getByRole('button', {name:'Front',exact:true}).evaluate(el => el.matches(':focus')));
+});

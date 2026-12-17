@@ -39,7 +39,8 @@
       <div class="viewer">
         <figure class="hoop-figure">
           <div class="viewer-stage patch-stage">
-            <canvas id="patch-canvas" tabindex="0" role="img" width="960" height="640" data-texture="patch-front-texture.webp" aria-label="Rotatable model of the real Be Different embroidered patch" aria-describedby="patch-instructions" hidden></canvas>
+            <canvas id="patch-canvas" tabindex="0" role="application" aria-roledescription="3D patch viewer" width="960" height="640" data-texture="patch-front-texture.webp" aria-label="Rotatable model of the real Be Different embroidered patch" aria-describedby="patch-instructions" hidden></canvas>
+            <span id="patch-view-status" class="sr-only" role="status"></span>
             <figure id="patch-fallback"><img src="patch-front-texture.webp" alt="Original photograph of the black patch with orange mirrored stitching"><figcaption>Front photograph of the finished patch</figcaption></figure>
           </div>
           <figcaption>Be Different patch · My Threaded Heart</figcaption>

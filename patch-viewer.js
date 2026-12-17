@@ -5,6 +5,7 @@
   const zoom = document.getElementById('patch-zoom');
   const zoomValue = document.getElementById('patch-zoom-value');
   const reset = document.getElementById('patch-reset');
+  const status = document.getElementById('patch-view-status');
   if (!canvas || !fallback || !controls || !zoom || !zoomValue || !reset || !canvas.dataset.texture) return;
 
   const buttons = [...controls.querySelectorAll('[data-patch-view]')];
@@ -155,6 +156,13 @@
     } else if (['+', '=', '-', '_'].includes(event.key)) {
       event.preventDefault();
       setZoom(Number(zoom.value) + (event.key === '+' || event.key === '=' ? 10 : -10));
+    } else {
+      return;
+    }
+    if (status) {
+      const degrees = angle => Math.round(angle / radians);
+      const offset = pan.map(distance => Math.round(distance * 50));
+      status.textContent = `Rotation ${degrees(yaw)}°, tilt ${degrees(pitch)}°, zoom ${zoom.value}%. Horizontal offset ${offset[0]}%, vertical offset ${offset[1]}%.`;
     }
   });
 
