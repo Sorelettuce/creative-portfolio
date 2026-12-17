@@ -1,0 +1,3 @@
+# Public portfolio. Keep review.html crawlable so readers can see its noindex directive.
+User-agent: *
+Allow: /

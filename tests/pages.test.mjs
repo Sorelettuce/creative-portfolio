@@ -102,3 +102,11 @@ test('share cards describe the current page and link to the published project an
     assert.ok(tags['image:alt']);
   }
 });
+
+test('public pages are crawlable and the hiring preview retains its noindex instruction', () => {
+  const robots = read('robots.txt');
+  assert.match(robots, /^User-agent: \*\r?$/m);
+  assert.match(robots, /^Allow: \/\r?$/m);
+  assert.doesNotMatch(robots, /^Disallow: .*review/m);
+  assert.match(read('review.html'), /name="robots" content="noindex,nofollow,noarchive"/);
+});
