@@ -122,3 +122,16 @@ browserTest('visible zoom instructions name the working plus and minus keys', as
   await canvas.press('-');
   assert.equal(await zoom.inputValue(), '115');
 });
+
+browserTest('an unreadable sequence leaves its poster and an actionable playback message', async ({page}) => {
+  await page.route('**/be-different-sequence.webp', route => route.fulfill({
+    contentType:'image/webp', body:'not a readable image'
+  }));
+  await open(page);
+  const play = page.locator('#sequence-play');
+  if (await play.isEnabled()) await play.click();
+  await page.getByText(/Playback could not load/).waitFor();
+  assert.ok(await page.locator('#sequence-poster').isVisible());
+  assert.ok(await page.locator('#sequence-canvas').isHidden());
+  assert.ok(await page.locator('#sequence-progress').isDisabled());
+});

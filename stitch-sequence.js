@@ -64,7 +64,10 @@
     details.textContent = `${format} · ${dimensions} mm · ${Number(stitches).toLocaleString('en-US')} playback stitches`;
     note.textContent = credit;
     draw();
-    if (!context) return;
+    if (!context) {
+      note.textContent = `${credit} Playback needs canvas support. The still preview is shown instead.`;
+      return;
+    }
 
     try {
       const loaded = await loadImage(source);
@@ -77,7 +80,7 @@
       play.disabled = false;
     } catch {
       atlases.delete(source);
-      if (token === request) note.textContent = `${credit} The completed stitch image is available.`;
+      if (token === request) note.textContent = `${credit} Playback could not load. The still preview remains available.`;
     }
   }
 
