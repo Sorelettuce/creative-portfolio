@@ -61,7 +61,7 @@
     slider.disabled = true;
     play.disabled = true;
     slider.value = String(steps);
-    details.textContent = `${format} · ${dimensions} mm · ${Number(stitches).toLocaleString('en-US')} stitch commands`;
+    details.textContent = `${format} · ${dimensions} mm · ${Number(stitches).toLocaleString('en-US')} playback stitches`;
     note.textContent = credit;
     draw();
     if (!context) return;

@@ -178,6 +178,7 @@ test('Replay draws the selected design, announces whole percentages and stops on
   const slider = controls['sequence-progress'];
   const play = controls['sequence-play'];
   assert.equal(slider.disabled, false);
+  assert.match(controls['sequence-details'].textContent, /4,334 playback stitches/);
   play.click();
   for (let step = 0; step <= 20; step++) {
     if (step) tick();
