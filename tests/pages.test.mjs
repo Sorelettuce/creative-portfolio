@@ -79,3 +79,10 @@ test('responsive embroidery photo candidates have accurate widths and preserve t
   }
   assert.deepEqual(used, new Set(readdirSync(new URL('thumbnails/', root)).map(name => 'thumbnails/' + name)));
 });
+
+test('each portfolio page points to the local monogram favicon', () => {
+  assert.match(read('favicon.svg'), /<svg[^>]+viewBox=/);
+  for (const file of pages) {
+    assert.match(read(file), /<link rel="icon" type="image\/svg\+xml" href="(?:\/creative-portfolio\/)?favicon\.svg">/, file);
+  }
+});
