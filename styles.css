@@ -209,8 +209,6 @@ section[id] { scroll-margin-top: 1rem; }
 .sequence-stage #sequence-canvas, .sequence-stage #sequence-poster { width: min(100%, 540px); min-height: 0; max-height: none; height: auto; aspect-ratio: 1; }
 .sequence-meta { padding-top: .8rem; border-top: 1px solid #526251; }
 .sequence-meta p + p { margin-top: .35rem; }
-.doom-reference .lightbox-trigger { background: #fff; }
-.doom-reference .lightbox-trigger img { background: #fff; aspect-ratio: 1.2; }
 
 @media (max-width: 930px) {
   .hero-grid { gap: 2rem; }
