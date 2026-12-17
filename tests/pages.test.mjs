@@ -20,3 +20,9 @@ test('the embroidery project card describes the viewer and stitch playback on it
   assert.match(study, /id="patch-canvas"/);
   assert.match(study, /id="sequence-canvas"/);
 });
+
+test('monospaced labels request system fonts available without a network fetch', () => {
+  const style = read('styles.css');
+  assert.match(style, /--mono:\s*ui-monospace,\s*monospace;/);
+  assert.doesNotMatch(style, /IBM Plex Mono|Cascadia Mono/i);
+});

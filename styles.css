@@ -12,7 +12,7 @@
   --night-light: #1e2820;
   --white: #f7f8f1;
   --sans: 'Manrope', 'Segoe UI', system-ui, sans-serif;
-  --mono: 'IBM Plex Mono', 'Cascadia Mono', monospace;
+  --mono: ui-monospace, monospace;
   --container: 1296px;
 }
 
