@@ -119,3 +119,13 @@ test('each portfolio route has one canonical Pages URL, with the home page at th
     assert.equal(links[0][1], canonical);
   }
 });
+
+test('review thumbnails identify the pictured interface, colors or mark rather than a project category', () => {
+  const photos = new Map([...read('review.html').matchAll(/<img [^>]*src="([^"]+)"[^>]*alt="([^"]*)"/g)]
+    .map(([, src, alt]) => [src, alt]));
+  assert.match(photos.get('optimizer-cover.webp'), /listing.*draft|TikTok Shop Optimizer/i);
+  assert.match(photos.get('patch-simulation.webp'), /blue.*red|red.*blue/i);
+  assert.match(photos.get('patch-hero.webp'), /orange/i);
+  assert.match(photos.get('game-cover.webp'), /merge board/i);
+  assert.match(photos.get('brand-cover.webp'), /heart.*wordmark/i);
+});
