@@ -5,6 +5,11 @@
   const mm = n => n.toFixed(1);
   const position = el('position'), play = el('play'), upload = el('design-file');
   const stage = stitchStage(el('path'), document.querySelector('.scale span'), el('loupe'));
+  let confirmed;
+  const batch = hoopTools(() => ({
+    name:el('design-name').textContent, bounds:index, commands:model.commands,
+    colors:colors.slice(), confirmed:confirmed.slice(), turn,
+  }));
   const defaults = ['#fff4ce','#ed805a','#7fd4bb','#181a16','#9eb6f1','#dda9cf','#f3c747'];
   let index, model, colors, field, turn, cursor, frame, activePass;
   let request = 0, playing = false, light = false;
@@ -155,6 +160,7 @@
     const [width,height] = !validField ? [100,100] : custom
       ? [el('width').valueAsNumber, el('height').valueAsNumber]
       : el('field').value.split('x').map(Number);
+    batch.setField(validField ? {width,height} : null);
     field = StitchPath.place(index,width,height,el('align').checked,turn);
     const {clearance,edges,spanX,spanY,margins} = field;
     el('dimensions').textContent = mm(spanX) + ' × ' + mm(spanY) + ' mm';
@@ -173,6 +179,7 @@
     seek(cursor,true);
   }
   function resetColors() {
+    confirmed = model.colors.map(Boolean);
     colors = model.colors.map((hex,i) => hex ?? defaults[i % defaults.length]);
   }
   function show(design, name) {
@@ -313,6 +320,7 @@
     seek(cursor,true);
   };
   el('thread').oninput = () => {
+    confirmed[activePass] = true;
     colors[activePass] = el('thread').value;
     showPass(activePass);
     seek(cursor,true);
