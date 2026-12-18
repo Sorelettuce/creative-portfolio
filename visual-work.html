@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Jennifer Raymond pairs travel portraits, studies of color at home and a look inside her embroidery studio.">
+  <meta name="description" content="Jennifer Raymond pairs travel portraits, studies of color at home and a look inside her embroidery studio with a short product video.">
   <meta name="theme-color" content="#f5f4ee">
-  <meta property="og:title" content="Photography | Jennifer Raymond">
-  <meta property="og:description" content="Jennifer Raymond pairs travel portraits, studies of color at home and a look inside her embroidery studio.">
+  <meta property="og:title" content="Photography and video | Jennifer Raymond">
+  <meta property="og:description" content="Jennifer Raymond pairs travel portraits, studies of color at home and a look inside her embroidery studio with a short product video.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sorelettuce.github.io/creative-portfolio/visual-work.html">
   <link rel="canonical" href="https://sorelettuce.github.io/creative-portfolio/visual-work.html">
@@ -14,12 +14,13 @@
   <meta property="og:image:width" content="760">
   <meta property="og:image:height" content="679">
   <meta property="og:image:alt" content="Detail of orange satin stitching on a black patch made by My Threaded Heart">
-  <title>Photography | Jennifer Raymond</title>
+  <title>Photography and video | Jennifer Raymond</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="visual-work.css">
   <script src="colors.js" defer></script>
   <script src="photographs.js" defer></script>
+  <script src="film.js" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -29,6 +30,7 @@
       <nav class="site-nav review-nav" aria-label="Portfolio sections">
         <a href="#main">Photography</a>
         <a href="#studio">In the studio</a>
+        <a href="#film">Video</a>
         <a href="index.html#work">All work ↗</a>
       </nav>
     </div>
@@ -163,6 +165,27 @@
           </figure>
         </div>
       <a class="text-link study-link" href="stitch.html">Explore the embroidery process ↗</a>
+    </section>
+    <section id="film" aria-labelledby="film-title">
+      <div class="wrap film-grid">
+        <div class="film-intro">
+          <p class="label">Social video · My Threaded Heart</p>
+          <h2 id="film-title">Which one are you taking?</h2>
+          <p>I wanted people to be able to pick a favorite even with the sound off. Each patch gets three seconds on screen with its number, name and size. The last frame puts all three back together for a vote.</p>
+        </div>
+        <video controls playsinline muted preload="metadata" poster="choose-one.jpeg" width="720" height="1280" src="choose-one.mp4" aria-label="Which one are you taking? Three patch choices with instrumental music" aria-describedby="storyboard"></video>
+        <div class="storyboard">
+          <p class="label">Storyboard · 15 seconds</p>
+          <div id="storyboard">
+            <button type="button" data-time="0" disabled><span>00:00</span>Choose a reward<small>All three designs</small></button>
+            <button type="button" data-time="3" disabled><span>00:03</span>1 · Princess Posse<small>3.56″ × 3.25″</small></button>
+            <button type="button" data-time="6" disabled><span>00:06</span>2 · This Is an Outrage!<small>3.44″ × 3.44″</small></button>
+            <button type="button" data-time="9" disabled><span>00:09</span>3 · Hi Zev!<small>3.50″ × 2.50″</small></button>
+            <button type="button" data-time="12" disabled><span>00:12</span>Pick a favorite<small>Closing question</small></button>
+          </div>
+          <p>AI-assisted graphics · Vertical video with music</p>
+        </div>
+      </div>
     </section>
   </main>
   <footer class="site-footer"><div class="wrap"><p>Jennifer Raymond · Creative technology portfolio</p><a class="text-link" href="#top">Back to top ↑</a></div></footer>

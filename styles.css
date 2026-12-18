@@ -243,3 +243,5 @@ section[id] { scroll-margin-top: 1rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+.project-media.reel { display: grid; grid-template-columns: repeat(3,1fr); gap: .25rem; background: var(--paper); }

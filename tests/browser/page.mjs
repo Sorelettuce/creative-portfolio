@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 const origin = 'http://localhost';
 const contentTypes = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript',
-  '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml',
+  '.mp4': 'video/mp4', '.jpeg': 'image/jpeg', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.txt': 'text/plain',
 };
 let browser;
@@ -37,6 +37,14 @@ export function browserTest(name, run) {
       let body;
       try { body = await readFile(new URL('../../' + file, import.meta.url)); }
       catch { return route.fulfill({ status: 404, body: 'Missing file' }); }
+      // Chromium requests video in ranges when jumping between scenes.
+      const range = /^bytes=(\d+)-(\d*)$/.exec(route.request().headers().range || '');
+      if (range && contentType === 'video/mp4') {
+        const start = Number(range[1]);
+        const end = range[2] ? Math.min(body.length - 1, Number(range[2])) : body.length - 1;
+        return route.fulfill({ status: 206, contentType, body: body.subarray(start, end + 1),
+          headers: { 'Accept-Ranges': 'bytes', 'Content-Range': 'bytes ' + start + '-' + end + '/' + body.length } });
+      }
       await route.fulfill({ body, contentType });
     });
     const page = await context.newPage();
