@@ -55,9 +55,19 @@
     // a machine-specific trim, so do not invent a trim event here.
     for (let i = 512; i < bytes.length; i += 3) {
       if (i === bytes.length - 1 && bytes[i] === 0x1a) return path.finish();
-      if (i + 2 >= bytes.length) break;
+      if (i + 2 >= bytes.length) {
+        throw new Error('Incomplete DST record at byte ' + i + '. Missing end marker.');
+      }
       const a = bytes[i], b = bytes[i + 1], c = bytes[i + 2];
-      if (a === 0 && b === 0 && c === 0xf3) return path.finish();
+      if (a === 0 && b === 0 && c === 0xf3) {
+        // Do not silently preview a prefix when END occurs mid-design.
+        for (let j = i + 3; j < bytes.length; j++) {
+          if (bytes[j] !== 0 && bytes[j] !== 0x1a && bytes[j] !== 32) {
+            throw new Error('Unexpected DST data after the end marker at byte ' + i + '.');
+          }
+        }
+        return path.finish();
+      }
       if ((c & 3) !== 3) throw new Error('Invalid DST record at byte ' + i + '.');
       const action = c >> 6;
       if (action === 1) throw new Error('DST sequin mode is unsupported. Choose a standard stitch design.');
@@ -121,9 +131,17 @@
     }
     while (cursor < limit) {
       const first = next();
-      if (first === 0xff) return path.finish();
-      if (first === 0xfe && next() === 0xb0) {
-        next(); // Alternating needle marker.
+      if (first === 0xff) {
+        // Only check the declared block. Anything beyond it may be thumbnail data.
+        if (bytes.subarray(cursor, limit).some(value => value !== 0)) {
+          throw new Error('Unexpected PES data after the end marker at byte ' + (cursor - 1) + '.');
+        }
+        return path.finish();
+      }
+      if (first === 0xfe) {
+        if (next() !== 0xb0 || ![1, 2].includes(next())) {
+          throw new Error('Invalid PES color change near byte ' + (cursor - 1) + '.');
+        }
         path.add('color');
         continue;
       }

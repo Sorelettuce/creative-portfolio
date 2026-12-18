@@ -200,3 +200,25 @@ browserTest('closing a ZIP discards its pending entry but keeps a newer independ
   assert.equal(await page.innerText('#design-name'),'next.dst');
   assert.equal(await page.isVisible('#archive'),false);
 });
+
+browserTest('a premature end or oversized file preserves the last good path and edit', async ({page}) => {
+  await open(page,'inspector.html');
+  const picker = page.locator('#design-file');
+  await picker.setInputFiles(testFile());
+  await page.getByRole('heading',{name:'first.dst'}).waitFor();
+  await page.fill('#thread','#ff3344');
+  const clipped = testFile('clipped.dst');
+  clipped.buffer.set([0,0,0xf3],518);
+  await picker.setInputFiles(clipped);
+  await page.getByText(/Unexpected DST data after/).waitFor();
+  await page.evaluate(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([new Uint8Array(StitchReader.MAX_BYTES + 1)],'huge.pes'));
+    document.dispatchEvent(new DragEvent('drop',{dataTransfer:transfer}));
+  });
+  await page.getByText(/8 MiB/).first().waitFor();
+  assert.match(await page.innerText('#import-note'),/huge.pes.*8 MiB/);
+  assert.equal(await page.innerText('#design-name'),'first.dst');
+  assert.equal(await page.inputValue('#thread'),'#ff3344');
+  assert.equal(await page.innerText('#stitches'),'2');
+});

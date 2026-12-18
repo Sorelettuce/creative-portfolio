@@ -118,3 +118,20 @@ test('rejects renamed files and enforces size, command and thread limits', () =>
   assert.throws(() => parse(pes(new Uint8Array((MAX_COMMANDS + 1) * 2)), 'big.pes'), /commands/i);
   assert.throws(() => parse(dst([...Array(MAX_COLORS).fill([0, 0, 0xc3]).flat(), ...end]), 'big.dst'), /color/i);
 });
+
+test('premature end markers cannot hide records, while normal padding and thumbnails work', () => {
+  const file = dst([1,0,3, ...end, 0x1a,0,32]);
+  assert.equal(parse(file,'ok.dst').commands.length, 1);
+  const damaged = dst([1,0,3, ...end, 1,0,3, ...end]);
+  assert.throws(() => parse(damaged,'partial.dst'), /DST.*after.*end/i);
+  assert.throws(() => parse(dst([1,0,3,1]),'cut.dst'), /incomplete DST.*515.*end/i);
+  assert.equal(parse(pes([1,0,255,0]),'ok.pes').commands.length,1);
+  assert.throws(() => parse(pes([1,0,255,1,0,255]),'partial.pes'), /PES.*after.*end/i);
+});
+
+test('invalid PEC changes give a color-specific error instead of showing invented passes', () => {
+  const change = flag => pes([1,0,254,176,flag,1,0,255], [5,20]);
+  assert.throws(() => parse(change(99),'bad.pes'), /PES.*color/i);
+  assert.throws(() => parse(pes([1,0,254,42,2,255]),'bad.pes'), /PES.*color/i);
+  for (const flag of [1,2]) assert.equal(parse(change(flag),'good.pes').colors.length,2);
+});
