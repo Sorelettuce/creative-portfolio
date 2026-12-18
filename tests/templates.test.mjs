@@ -11,3 +11,11 @@ test('the production template is a downloadable workbook with no macro project o
   assert.ok(bytes.includes('xl/worksheets/sheet1.xml'));
   assert.ok(!bytes.includes('xl/vbaProject.bin') && !bytes.includes('xl/externalLinks/'));
 });
+
+test('the stitch-out worksheet remains a fillable, script-free PDF download', () => {
+  assert.ok(page.includes('href="Stitch-Out-Record.pdf" download'));
+  const file = get('Stitch-Out-Record.pdf');
+  assert.equal(file.toString('ascii', 0, 5), '%PDF-');
+  assert.ok(file.includes('/AcroForm') && file.includes('/Fields'));
+  assert.ok(!file.includes('/JavaScript') && !file.includes('/OpenAction'));
+});
