@@ -18,3 +18,11 @@ Use Node.js 24.8 or later. Run `npm ci`, `npx playwright install chromium` and `
 After changing an original patch photo, run `npm run thumbnails` with ImageMagick 7. For ImageMagick 6, set `MAGICK_BIN=convert`. Review the generated WebP sizes and shared JPEG alongside the originals. Keep the full-size photographs available in the lightbox.
 
 The review page requests exclusion from search results. Anyone with its URL can still open it. Confirm illustration, design and trademark permissions before distributing examples. The [private project notice](LICENSE) preserves third-party rights, including the [Manrope font license](manrope-license.txt).
+
+## Stitch inspector
+
+Open [the inspector](inspector.html) directly or from either embroidery study. The viewer has no upload endpoint. It reads one local design in memory, discards a stale read if another file wins, and never writes to the original. The generated Ridgeline example is an illustration, not a production file.
+
+The reader follows the [DST](https://edutechwiki.unige.ch/en/Embroidery_format_DST) and [PES](https://edutechwiki.unige.ch/en/Embroidery_format_PES) machine records, including the [PEC](https://edutechwiki.unige.ch/en/Embroidery_format_PEC) block in PES. Standard DST stops count as changes. Sequin mode is unsupported. Only explicit trims are counted. Thread tags and PEC palette swatches are approximate, with editable fallback colors for missing entries. The app does not read editable PES objects.
+
+The command slider counts needle drops separately from travel. The displayed dimensions span recorded positions, including jump endpoints. The initial file origin is included for an initial sewn segment. Centering and quarter turns move the path within a nominal rectangular stitch field. A border touch leaves no clearance. Verify the safe sewing area and trace on the actual machine.

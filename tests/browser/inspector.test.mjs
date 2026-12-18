@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { browserTest, open } from './page.mjs';
+
+function testFile(name = 'first.dst') {
+  const header = Buffer.alloc(512,32);
+  header.write('LA:Trial\r');
+  const commands = [0,0,0x87, 1,0,3, 0,0,0xc3, 0,0,0x83, 0x80,0,3, 0,0,0xf3];
+  return {name, mimeType:'application/octet-stream', buffer:Buffer.concat([header,Buffer.from(commands)])};
+}
+
+browserTest('load and step over a DST with no network request or fabricated trim count', async ({page}) => {
+  await open(page,'inspector.html');
+  const requests = [];
+  page.on('request', req => requests.push(req.url()));
+  const file = page.locator('#design-file');
+  await file.setInputFiles(testFile());
+  await page.getByRole('heading',{name:'first.dst'}).waitFor();
+  assert.equal(await page.innerText('#stitches'),'2');
+  assert.equal(await page.innerText('#changes'),'1');
+  assert.equal(await page.innerText('#trims'),'—');
+  assert.equal(await page.innerText('#jumps'),'2');
+  assert.equal(await page.innerText('#dimensions'),'0.1 × 0.1 mm');
+  await page.click('#previous');
+  assert.equal(await page.innerText('#needle-count'),'1 / 2 stitches');
+  await page.click('#previous');
+  assert.match(await page.innerText('#command'),/color · pass 2/);
+  await page.locator('#thread').fill('#3300ff');
+  await page.getByRole('button',{name:'Go to pass 1'}).click();
+  assert.equal(await page.inputValue('#position'),'0');
+  await page.getByRole('button',{name:'Go to pass 2'}).click();
+  assert.equal(await page.inputValue('#thread'),'#3300ff');
+  await page.click('#reset-colors');
+  assert.notEqual(await page.inputValue('#thread'),'#3300ff');
+  await file.setInputFiles({...testFile('broken.dst'), buffer:Buffer.alloc(9)});
+  await page.getByText(/Could not open broken/).waitFor();
+  assert.equal(await page.innerText('#design-name'),'first.dst');
+  await page.click('#demo');
+  await page.getByRole('heading',{name:'Ridgeline'}).waitFor();
+  assert.deepEqual(requests,[]);
+});
+
+browserTest('the player pauses on a seek, recomputes the field and fits a phone screen', async ({page}) => {
+  await page.setViewportSize({width:360,height:790});
+  await open(page,'inspector.html');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
+  await page.click('#play');
+  await page.waitForFunction(()=>+document.getElementById('position').value > 10 && document.getElementById('play').textContent === 'Pause');
+  await page.locator('#position').press('Home');
+  assert.match(await page.innerText('#needle-count'),/^0 \//);
+  assert.equal(await page.innerText('#play'),'Play');
+  await page.click('#next');
+  assert.match(await page.innerText('#command'),/jump/);
+  await page.locator('#position').press('End');
+  assert.equal(await page.innerText('#play'),'Replay');
+  await page.selectOption('#field','custom');
+  await page.fill('#width','70');
+  assert.match(await page.innerText('#verdict'),/4.0 mm outside/);
+  await page.fill('#width','');
+  assert.match(await page.innerText('#verdict'),/Enter/);
+  await page.fill('#width','78');
+  assert.match(await page.innerText('#verdict'),/Touches/);
+  await page.fill('#width','100');
+  assert.match(await page.innerText('#verdict'),/11.0 mm minimum/);
+  await page.click('#rotate');
+  await page.click('#cloth');
+  assert.equal(await page.getAttribute('#cloth','aria-pressed'),'true');
+});
+
+browserTest('late reads cannot replace a newer design and filenames render as text', async ({page}) => {
+  await open(page,'inspector.html');
+  await page.evaluate(() => {
+    const original = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = function() {
+      if (this.name !== 'slow.dst') return original.call(this);
+      return new Promise(resolve => { window.release = () => resolve(original.call(this)); });
+    };
+  });
+  await page.locator('#design-file').setInputFiles(testFile('slow.dst'));
+  await page.waitForFunction(() => !!window.release);
+  const name = 'second & final.dst';
+  await page.locator('#design-file').setInputFiles(testFile(name));
+  await page.getByRole('heading',{name}).waitFor();
+  await page.evaluate(() => window.release());
+  await page.locator('#align').uncheck();
+  assert.equal(await page.innerText('#design-name'),name);
+  assert.match(await page.innerText('#verdict'),/41.8 mm/);
+});
+
+browserTest('the inspector is reachable from the portfolio and both embroidery studies', async ({page}) => {
+  for (const file of ['index.html','lab.html','stitch.html']) {
+    await open(page,file);
+    assert.equal(await page.locator('a[href="inspector.html"]').count(),1);
+  }
+});

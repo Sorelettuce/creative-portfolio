@@ -1,0 +1,188 @@
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const fmt = n => n.toLocaleString('en-US');
+  const mm = n => n.toFixed(1);
+  const position = el('position'), play = el('play'), upload = el('design-file');
+  const stage = stitchStage(el('path'), document.querySelector('.scale span'));
+  const defaults = ['#fff4ce','#ed805a','#7fd4bb','#181a16','#9eb6f1','#dda9cf','#f3c747'];
+  let index, model, colors, field, turn, cursor, frame, activePass;
+  let request = 0, playing = false, light = false;
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    playing = false;
+    play.classList.remove('playing');
+    play.textContent = cursor === model.commands.length ? 'Replay' : 'Play';
+  }
+  function showPass(pass) {
+    activePass = pass;
+    const list = el('spools');
+    for (const [i, btn] of Array.from(list.children).entries()) {
+      const hex = colors[i];
+      btn.setAttribute('aria-pressed', String(i === pass));
+      btn.style.background = hex;
+      const [r,g,b] = hex.slice(1).match(/../g).map(v => parseInt(v,16));
+      btn.style.color = r*0.299 + g*0.587 + b*0.114 > 150 ? '#131911' : '#ffffff';
+    }
+    const current = list.children[pass];
+    if (current.offsetLeft - list.offsetLeft < list.scrollLeft ||
+        current.offsetLeft - list.offsetLeft + current.offsetWidth > list.scrollLeft + list.clientWidth) {
+      list.scrollLeft = current.offsetLeft - list.offsetLeft - list.clientWidth/2;
+    }
+    el('thread').value = colors[pass];
+    el('thread-name').textContent = 'Edit pass ' + (pass+1) + ' of ' + colors.length;
+  }
+  function seek(value, reset = false) {
+    const {commands} = model;
+    const end = Math.max(0, Math.min(value, commands.length));
+    if (reset || end < cursor) stage.setup(field,light);
+    cursor = end;
+    const current = commands[end-1];
+    const pass = current?.color ?? 0;
+    if (pass !== activePass) showPass(pass);
+    position.value = end;
+    const count = fmt(index.sewn[end]) + ' / ' + fmt(index.sewn.at(-1)) + ' stitches';
+    const command = (current?.kind ?? 'start') + ' · pass ' + (pass+1);
+    el('needle-count').textContent = count;
+    el('command').textContent = command;
+    position.setAttribute('aria-valuetext', count + ', ' + command + ', command ' + fmt(end));
+    el('previous').disabled = end === 0;
+    el('next').disabled = end === commands.length;
+    stage.draw(commands, colors, end, el('show-jumps').checked);
+    if (!playing || end === commands.length) stop();
+  }
+  function togglePlay() {
+    if (playing) return stop();
+    if (cursor === model.commands.length) seek(0);
+    playing = true;
+    play.textContent = 'Pause';
+    play.classList.add('playing');
+    let last = performance.now(), progress = cursor;
+    function tick(now) {
+      progress += Math.max(0, Math.min(now-last, 150)) * Number(el('speed').value) / 1000;
+      last = now;
+      if (Math.floor(progress) > cursor) seek(Math.floor(progress));
+      if (playing) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function setup() {
+    const custom = el('field').value === 'custom';
+    el('custom').hidden = !custom;
+    const verdict = el('verdict');
+    const validField = !custom || ['width','height'].every(id => el(id).validity.valid);
+    const [width,height] = !validField ? [100,100] : custom
+      ? [el('width').valueAsNumber, el('height').valueAsNumber]
+      : el('field').value.split('x').map(Number);
+    field = StitchPath.place(index,width,height,el('align').checked,turn);
+    const {clearance,edges,spanX,spanY,margins} = field;
+    el('dimensions').textContent = mm(spanX) + ' × ' + mm(spanY) + ' mm';
+    el('rotation').textContent = turn ? ' · ' + (90*turn) + '°' : '';
+    verdict.toggleAttribute('data-warn',!validField || clearance <= 0);
+    const distance = Math.abs(clearance) < 0.1 ? Math.abs(clearance).toFixed(2) : mm(Math.abs(clearance));
+    verdict.textContent = !validField ? 'Enter 1–1,000 mm in steps of 0.1. Showing the 100 mm field.'
+      : clearance === 0 ? 'Touches the field edge'
+      : clearance < 0 ? distance + ' mm outside · ' + edges.join(' / ')
+      : distance + ' mm minimum clearance';
+    el('offsets').textContent = validField ? Object.entries(margins)
+      .map(([key,n]) => key + ' ' + Number(n.toFixed(2))).join(' · ') + ' mm' : '';
+    el('path').setAttribute('aria-label', el('design-name').textContent + ', ' +
+      el('dimensions').textContent + ', ' + verdict.textContent);
+    seek(cursor,true);
+  }
+  function resetColors() {
+    colors = model.colors.map((hex,i) => hex ?? defaults[i % defaults.length]);
+  }
+  function show(design, name) {
+    const data = StitchPath.indexPath(design.commands);
+    if (model) stop();
+    index = data;
+    model = design;
+    cursor = model.commands.length;
+    activePass = -1;
+    turn = 0;
+    position.max = cursor;
+    resetColors();
+    el('design-name').textContent = name;
+    el('design-name').title = name;
+    el('source').textContent = model.format;
+    el('demo').hidden = model.format === 'Demo';
+    el('stitches').textContent = fmt(index.sewn.at(-1));
+    el('jumps').textContent = fmt(index.jumps);
+    el('trims').textContent = model.format === 'DST' ? '—' : fmt(index.trims);
+    el('changes').textContent = fmt(index.changes.length - 1);
+    el('color-note').textContent = {
+      none:'No thread colors saved. Match the swatches to your chart.',
+      dst:'DST thread tags with preview colors for missing tags.',
+      pec:'Approximate PEC palette. Check against your thread chart.',
+      sample:'Choose a pass to replay from that color.',
+    }[model.colorSource];
+    el('spools').replaceChildren(...index.changes.map((at,i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = i+1;
+      button.setAttribute('aria-label','Go to pass ' + (i+1));
+      button.addEventListener('click',() => { stop(); seek(at); });
+      return button;
+    }));
+    setup();
+    el('import-note').textContent = '';
+  }
+
+  function sample() {
+    request++;
+    show(ridgeSample(), 'Ridgeline');
+  }
+  async function load(file) {
+    const ticket = ++request;
+    stop();
+    try {
+      if (file.size > StitchReader.MAX_BYTES) throw new Error('Choose a file up to 8 MiB.');
+      const bytes = await file.arrayBuffer();
+      if (ticket !== request) return;
+      show(StitchReader.parse(bytes,file.name),file.name);
+    } catch (error) {
+      if (ticket === request) el('import-note').textContent = 'Could not open ' + file.name + '. ' + error.message + ' The previous design is still shown.';
+    }
+  }
+
+  el('browse').onclick = () => upload.click();
+  upload.onchange = () => {
+    const file = upload.files[0];
+    upload.value = '';
+    if (file) load(file);
+  };
+  document.ondragover = e => { e.preventDefault(); document.body.classList.add('dropping'); };
+  document.ondragleave = e => { if (!e.relatedTarget) document.body.classList.remove('dropping'); };
+  document.ondrop = e => {
+    e.preventDefault();
+    document.body.classList.remove('dropping');
+    if (e.dataTransfer.files.length === 1) load(e.dataTransfer.files[0]);
+    else el('import-note').textContent = 'Drop one file at a time.';
+  };
+  el('demo').onclick = sample;
+  play.onclick = togglePlay;
+  position.oninput = () => { stop(); seek(Number(position.value)); };
+  el('previous').onclick = () => { stop(); seek(cursor-1); };
+  el('next').onclick = () => { stop(); seek(cursor+1); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  el('rotate').onclick = () => { turn = (turn+1)%4; setup(); };
+  for (const id of ['align','field','width','height']) el(id).oninput = setup;
+  el('show-jumps').onchange = () => seek(cursor,true);
+  el('cloth').onclick = () => {
+    light = !light;
+    document.querySelector('.board').classList.toggle('light',light);
+    el('cloth').setAttribute('aria-pressed',String(light));
+    el('cloth').textContent = light ? 'Dark cloth' : 'Light cloth';
+    seek(cursor,true);
+  };
+  el('thread').oninput = () => {
+    colors[activePass] = el('thread').value;
+    showPass(activePass);
+    seek(cursor,true);
+  };
+  el('reset-colors').onclick = () => { resetColors(); showPass(activePass); seek(cursor,true); };
+  sample();
+  new ResizeObserver(() => seek(cursor,true)).observe(el('path'));
+})();

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Open an embroidery design in your browser, replay the stitches and check how the complete path sits in a rectangular stitch field.">
+  <meta name="theme-color" content="#f5f4ee">
+  <meta property="og:title" content="Stitch inspector | Jennifer Raymond">
+  <meta property="og:description" content="Open an embroidery design in your browser, replay the stitches and check how the complete path sits in a rectangular stitch field.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sorelettuce.github.io/creative-portfolio/inspector.html">
+  <link rel="canonical" href="https://sorelettuce.github.io/creative-portfolio/inspector.html">
+  <meta property="og:image" content="https://sorelettuce.github.io/creative-portfolio/share.jpg">
+  <meta property="og:image:width" content="760">
+  <meta property="og:image:height" content="679">
+  <meta property="og:image:alt" content="Detail of orange satin stitching on a black patch made by My Threaded Heart">
+  <title>Stitch inspector | Jennifer Raymond</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="inspector.css">
+  <script src="stitch-reader.js" defer></script>
+  <script src="stitch-path.js" defer></script>
+  <script src="ridge-sample.js" defer></script>
+  <script src="stitch-stage.js" defer></script>
+  <script src="inspector.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="wordmark" href="index.html"><span class="monogram" aria-hidden="true">JR</span>Jennifer Raymond</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="stitch.html">Embroidery study</a><a href="index.html#work">All work</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="introduction">
+      <div><p class="label green-label">Machine embroidery</p><h1>Stitch inspector</h1>
+        <p>Play the sample or open a design from your machine. Files stay in this tab.</p>
+      </div>
+      <div class="pick">
+        <input id="design-file" type="file" accept=".dst,.pes" hidden>
+        <button type="button" class="button" id="browse">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 18V5a1 1 0 0 1 1-1h6l3 3h8a1 1 0 0 1 1 1v3M2 19h18l3-9H5z" stroke-linejoin="round"></path></svg>
+          Open design
+        </button>
+        <p>Drop a DST or PES here</p>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to read the sample and your local files.</noscript>
+    <p id="import-note" role="status"></p>
+    <div class="workbench">
+      <section class="studio" aria-labelledby="design-name">
+        <div class="topline">
+          <span class="label" id="source"></span><h2 id="design-name">Ridgeline</h2>
+          <button type="button" id="demo" hidden>Restore sample</button>
+        </div>
+        <div class="board">
+          <canvas id="path" role="img" aria-label="Embroidery path and rectangular stitch field"></canvas>
+          <div class="scale" aria-hidden="true"><span></span>10 mm</div>
+          <button id="cloth" type="button" aria-pressed="false">Light cloth</button>
+        </div>
+        <div class="transport">
+          <div class="meter"><label for="position" id="needle-count">Stitches</label><span id="command"></span></div>
+          <input type="range" id="position" value="0" min="0" max="1">
+          <div class="actions">
+            <button id="play" class="button button-light" type="button">Replay</button>
+            <button id="previous" type="button" aria-label="Previous command" title="Previous command">−1</button>
+            <button id="next" type="button" aria-label="Next command" title="Next command">+1</button>
+            <label class="show-travel"><input type="checkbox" id="show-jumps"> Jumps</label>
+            <label for="speed" class="sr-only">Playback speed</label>
+            <select id="speed">
+              <option value="35">0.1×</option><option value="350" selected>1×</option><option value="1750">5×</option><option value="7000">20×</option>
+            </select>
+          </div>
+        </div>
+      </section>
+      <aside class="settings" aria-label="Design details and setup">
+        <section aria-labelledby="overview-heading">
+          <h2 id="overview-heading">Design details</h2>
+          <p class="size" id="dimensions"></p>
+          <dl id="totals">
+            <div><dt>Stitches</dt><dd id="stitches"></dd></div>
+            <div><dt>Jumps</dt><dd id="jumps"></dd></div>
+            <div><dt>Trims</dt><dd id="trims"></dd></div>
+            <div><dt>Changes</dt><dd id="changes"></dd></div>
+          </dl>
+        </section>
+        <section aria-labelledby="passes-heading">
+          <div class="paired"><h2 id="passes-heading">Thread passes</h2><button class="plain" type="button" id="reset-colors">Reset colors</button></div>
+          <div id="spools" role="group" aria-label="Seek to a thread pass"></div>
+          <label class="thread-edit"><input type="color" id="thread"> <span id="thread-name">Preview color</span></label>
+          <p id="color-note" class="sub"></p>
+        </section>
+        <section aria-labelledby="setup-heading">
+          <div class="paired"><h2 id="setup-heading">Hoop check<span id="rotation"></span></h2><button class="plain" id="rotate" type="button">Rotate 90°</button></div>
+          <label for="field" class="sr-only">Rectangular stitch field</label>
+          <select id="field">
+            <option value="90x90">90 × 90 mm</option><option value="100x100" selected>100 × 100 mm</option>
+            <option value="130x180">130 × 180 mm</option><option value="custom">Custom field</option>
+          </select>
+          <div id="custom" hidden>
+            <label>Width (mm)<input id="width" type="number" min="1" max="1000" step="0.1" value="100" required></label>
+            <label>Height (mm)<input id="height" type="number" min="1" max="1000" step="0.1" value="100" required></label>
+          </div>
+          <label class="aligned"><input type="checkbox" id="align" checked> Center path in field</label>
+          <p id="verdict" role="status"></p>
+          <p id="offsets" class="sub"></p>
+        </section>
+      </aside>
+    </div>
+    <details class="notes">
+      <summary>How to read this preview</summary>
+      <p>The sample is a generated mountain motif. For a real file, the counter advances on needle drops. The timeline also includes jumps, color changes and explicit trims. At 1× it plays 350 commands per second. Use the arrow keys on the slider to step through one command at a time.</p>
+      <p>The rectangle represents the usable stitch field in millimeters. Clearance includes recorded travel endpoints. Uncheck centering to put the file origin at the center of the field. Rotation and thread choices only change this preview. Check your actual clamps, field and machine trace before stitching.</p>
+      <p>DST stops count as color changes. Machines may interpret consecutive jumps as trims. PES uses the embedded PEC preview palette when present. Compare colors with the design’s thread chart. Preview limits are 8 MiB, 150,000 commands and 256 passes.</p>
+    </details>
+  </main>
+</body>
+</html>
