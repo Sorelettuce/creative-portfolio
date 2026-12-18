@@ -16,7 +16,7 @@ h2 { font-size:1.2rem; letter-spacing:-.04em; }
   #archive { display:grid; grid-template-columns:1fr auto; }
   #member { grid-area:2 / 1 / auto / -1; width:100%; }
 }
-#import-note:not(:empty) { background:#ffe3c9; color:#6d3112; border-radius:6px; padding:.6rem .9rem; margin-bottom:.8rem; }
+#import-note:not(:empty) { overflow-wrap:anywhere; background:#ffe3c9; color:#6d3112; border-radius:6px; padding:.6rem .9rem; margin-bottom:.8rem; }
 .workbench { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(345px,1fr); gap:1.2rem; }
 .studio { min-width:0; display:flex; flex-direction:column; background:var(--night); color:var(--white); border-radius:13px; overflow:hidden; }
 body.dropping .studio { outline:4px dashed #639559; outline-offset:3px; }

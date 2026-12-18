@@ -149,3 +149,17 @@ browserTest('centering preserves half-tenths in clearance and overflow reports',
     assert.ok((await page.getAttribute('#path','aria-label')).includes(expected));
   }
 });
+
+browserTest('long import errors wrap on a phone without hiding the filename or previous design', async ({page}) => {
+  await page.setViewportSize({width:320,height:700});
+  await open(page,'inspector.html');
+  const name = 'Broken'.repeat(30) + '.dst';
+  await page.locator('#design-file').setInputFiles({...testFile(name), buffer:Buffer.alloc(4)});
+  await page.getByText(/Could not open/).waitFor();
+  assert.ok((await page.innerText('#import-note')).includes(name));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),320);
+  assert.equal(await page.innerText('#design-name'),'Ridgeline');
+  await page.locator('#design-file').setInputFiles(testFile('valid.dst'));
+  await page.getByRole('heading',{name:'valid.dst'}).waitFor();
+  assert.equal(await page.innerText('#import-note'),'');
+});
