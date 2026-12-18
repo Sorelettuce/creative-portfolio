@@ -163,3 +163,40 @@ browserTest('long import errors wrap on a phone without hiding the filename or p
   await page.getByRole('heading',{name:'valid.dst'}).waitFor();
   assert.equal(await page.innerText('#import-note'),'');
 });
+
+browserTest('closing a ZIP discards its pending entry but keeps a newer independent import', async ({page}) => {
+  const {archive} = await import('../zip-fixture.mjs');
+  const buffer = Buffer.from(archive(['first.dst','second.dst'].map(name=>({name,data:testFile().buffer}))));
+  await open(page,'inspector.html');
+  const file = page.locator('#design-file');
+  const zip = {name:'two.zip',mimeType:'application/zip',buffer};
+  await page.evaluate(() => {
+    const original = StitchArchive.list;
+    window.StitchArchive = { ...StitchArchive, list(bytes) {
+      const entries = original(bytes);
+      const read = entries[1].read;
+      entries[1].read = () => new Promise(resolve => { window.finishEntry = async () => resolve(await read()); });
+      return entries;
+    }};
+    const read = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = function() {
+      if (this.name !== 'next.dst') return read.call(this);
+      return new Promise(resolve => { window.finishFile = async () => resolve(await read.call(this)); });
+    };
+  });
+  await file.setInputFiles(zip);
+  await page.getByRole('heading',{name:'first.dst'}).waitFor();
+  await page.selectOption('#member','1');
+  await page.click('#close-archive');
+  await page.evaluate(() => window.finishEntry());
+  assert.equal(await page.innerText('#design-name'),'first.dst');
+
+  await file.setInputFiles(zip);
+  await page.locator('#member').waitFor();
+  await file.setInputFiles(testFile('next.dst'));
+  await page.waitForFunction(() => !!window.finishFile);
+  await page.click('#close-archive');
+  await page.evaluate(() => window.finishFile());
+  assert.equal(await page.innerText('#design-name'),'next.dst');
+  assert.equal(await page.isVisible('#archive'),false);
+});

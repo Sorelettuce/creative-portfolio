@@ -228,15 +228,16 @@
     if (!entries[i]) return;
     const ticket = ++request;
     const entry = entries[i];
+    const stale = () => ticket !== request || entries[i] !== entry;
     stop();
     try {
       const bytes = await entry.read();
-      if (ticket !== request) return;
+      if (stale()) return;
       show(StitchReader.parse(bytes,entry.name),entry.name.split('/').at(-1));
       selected = i;
       picker.selectedIndex = i;
     } catch (error) {
-      if (ticket !== request) return;
+      if (stale()) return;
       picker.selectedIndex = selected;
       problem(entry.name,error);
     }
@@ -272,7 +273,7 @@
 
   picker.onchange = () => choose(picker.selectedIndex);
   el('close-archive').onclick = () => {
-    request++;
+    // Removing the entries invalidates their reads without cancelling a new file.
     releaseZip();
     el('import-note').textContent = '';
     el('browse').focus();
