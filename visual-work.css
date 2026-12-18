@@ -87,3 +87,10 @@ body:has(#photo-viewer[open]) { overflow: hidden; }
   #film video { grid-row: auto; width: min(80%, 340px, 40svh); justify-self: center; }
   #storyboard button { font-size: .9rem; gap: 0 .6rem; }
 }
+
+.work-samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1.25rem; }
+.work-samples article { padding: clamp(1.4rem, 3vw, 2.75rem); border-radius: .6rem; background: #e4eadc; display: flex; flex-direction: column; align-items: start; }
+.work-samples article + article { background: #ebe6dd; }
+.work-samples h3 { font-size: clamp(1.65rem, 2.6vw, 2.3rem); margin-block: 1.15rem .85rem; }
+.work-samples article p:not(.label) { margin-bottom: 1.7rem; max-width: 50ch; }
+.work-samples a { margin-top: auto; }
