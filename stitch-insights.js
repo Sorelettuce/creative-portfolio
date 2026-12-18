@@ -80,8 +80,12 @@
     }
   }
 
-  function review(commands, { fabric = 'canvas', backing = 'tearaway', limits: overrides } = {}) {
-    const limits = thresholds(fabric, backing, overrides);
+  function review(commands, { fabric = 'canvas', backing = 'tearaway', profile = 'material', limits: overrides } = {}) {
+    if (!['material','patch'].includes(profile)) throw new RangeError('Choose a review profile.');
+    // Fixed length screening can be compared across fabrics. Keep the
+    // material-specific density threshold and the same command indexes.
+    const limits = thresholds(fabric, backing, profile === 'patch'
+      ? { ...overrides, shortMm:1, jumpMm:12 } : overrides);
     const short = { count: 0, examples: [] };
     const jump = { count: 0, examples: [] };
     const dense = { count: 0, examples: [] };

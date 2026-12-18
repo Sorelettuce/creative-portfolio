@@ -222,3 +222,23 @@ browserTest('a premature end or oversized file preserves the last good path and 
   assert.equal(await page.inputValue('#thread'),'#ff3344');
   assert.equal(await page.innerText('#stitches'),'2');
 });
+
+browserTest('patch limits update the review and command links without resetting playback', async ({page}) => {
+  await open(page,'inspector.html');
+  const file = testFile('limits.dst');
+  const path = [1,0,3, 1,0,7, 0,0,135, 0,0,135, 0,0,243];
+  file.buffer = Buffer.concat([file.buffer.subarray(0,512),Buffer.from(path)]);
+  await page.locator('#design-file').setInputFiles(file);
+  await page.getByRole('heading',{name:'limits.dst'}).waitFor();
+  await page.selectOption('#profile','patch');
+  assert.match(await page.innerText('#short-limit'),/Under 1 mm/);
+  assert.match(await page.innerText('#jump-limit'),/More than 12 mm/);
+  await page.click('#jump-view');
+  assert.match(await page.innerText('#location'),/16.2 mm/);
+  await page.selectOption('#fabric','knit');
+  assert.equal(await page.inputValue('#position'),'4');
+  assert.match(await page.innerText('#dense-limit'),/14\+/);
+  assert.match(await page.innerText('#jump-limit'),/12 mm/);
+  await page.selectOption('#profile','material');
+  assert.match(await page.innerText('#jump-limit'),/6 mm/);
+});

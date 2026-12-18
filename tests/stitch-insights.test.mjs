@@ -79,3 +79,16 @@ test('invalid settings and malformed commands never silently produce a clean res
   assert.throws(() => review([point(0, 0, 'bad')]), RangeError);
   assert.equal(review([]).dense.count, 0);
 });
+
+test('patch review uses strict 1 and 12 mm boundaries while fabric still controls density', () => {
+  const path = [point(0),point(.9),point(1.9),point(7.9,0,'jump'),point(13.9,0,'jump'),
+    point(13.9),point(20,0,'jump'),point(26,0,'jump')];
+  const patch = review(path,{profile:'patch'});
+  assert.deepEqual(patch.short.examples.map(e=>e.index),[1]);
+  assert.deepEqual(patch.jump.examples.map(e=>e.index),[7]);
+  assert.equal(review(path).short.count,0);
+  const cluster = Array.from({length:16},()=>point(0));
+  assert.equal(review(cluster,{profile:'patch'}).dense.count,0);
+  assert.equal(review(cluster,{profile:'patch',fabric:'knit'}).dense.count,16);
+  assert.throws(()=>review(path,{profile:'typo'}),RangeError);
+});

@@ -36,7 +36,9 @@
   function analyze() {
     finding = null;
     el('finding').hidden = true;
-    review = StitchInsights.review(model.commands, {fabric:el('fabric').value, backing:el('backing').value});
+    review = StitchInsights.review(model.commands, {
+      fabric:el('fabric').value, backing:el('backing').value, profile:el('profile').value,
+    });
     const {shortMm, jumpMm, hits, windowMm} = review.limits;
     const rules = {
       short:'Under ' + shortMm + ' mm between needle drops',
@@ -53,6 +55,8 @@
   }
   for (const [id,choices] of [['fabric',StitchInsights.fabrics], ['backing',StitchInsights.backings]]) {
     for (const [value,label] of Object.entries(choices)) el(id).add(new Option(label,value));
+  }
+  for (const id of ['profile','fabric','backing']) {
     el(id).onchange = () => { analyze(); seek(cursor,true); };
   }
   for (const [key,title] of Object.entries(categories)) {

@@ -32,3 +32,7 @@ You can also select a stored or deflated ZIP. Its menu lists only DST and PES en
 ## Reading review hints
 
 Fabric and stabilizer change illustrative thresholds. Short stitches compare consecutive needle drops within a run. Jump length sums consecutive movement records, including direction changes. Density uses 2 × 2 mm windows stepped every millimeter. A needle drop in multiple flagged windows counts once. The review links up to 12 examples per category to their original command positions. These are prompts for a test sew, not machine instructions or pass/fail guarantees.
+
+Choose **Length limits → Patch** for a fixed check across materials. This flags distances strictly below 1 mm between consecutive needle drops in a run and continuous jump travel strictly above 12 mm. Both endpoints are excluded. Fabric and stabilizer still set the density threshold. **By material** restores the original adaptive length limits.
+
+The reader rejects incomplete records, unsupported PEC change markers and unexpected data after an end marker. DST permits NUL, space and 0x1a padding. PES permits NUL padding inside the declared stitch block and ignores thumbnails outside it. A rejected import leaves the previous path and thread edits in place. The preview cannot verify every possible file defect.
