@@ -139,3 +139,13 @@ browserTest('review hints change with stabilizer and seek to real commands witho
   assert.equal(await page.isVisible('#finding'),false);
   assert.equal(await page.locator('#fabric').inputValue(),'knit');
 });
+
+browserTest('centering preserves half-tenths in clearance and overflow reports', async ({page}) => {
+  await open(page,'inspector.html');
+  await page.selectOption('#field','custom');
+  for (const [width,expected] of [['78.5','0.25 mm minimum'],['77.5','0.25 mm outside'],['78.4','0.2 mm minimum']]) {
+    await page.fill('#width',width);
+    assert.ok((await page.innerText('#verdict')).startsWith(expected), await page.innerText('#verdict'));
+    assert.ok((await page.getAttribute('#path','aria-label')).includes(expected));
+  }
+});

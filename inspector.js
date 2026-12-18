@@ -156,7 +156,8 @@
     el('dimensions').textContent = mm(spanX) + ' × ' + mm(spanY) + ' mm';
     el('rotation').textContent = turn ? ' · ' + (90*turn) + '°' : '';
     verdict.toggleAttribute('data-warn',!validField || clearance <= 0);
-    const distance = Math.abs(clearance) < 0.1 ? Math.abs(clearance).toFixed(2) : mm(Math.abs(clearance));
+    // Centering odd tenths splits the remaining space into half-tenths.
+    const distance = Math.abs(clearance).toFixed(2).replace(/0$/, '');
     verdict.textContent = !validField ? 'Enter 1–1,000 mm in steps of 0.1. Showing the 100 mm field.'
       : clearance === 0 ? 'Touches the field edge'
       : clearance < 0 ? distance + ' mm outside · ' + edges.join(' / ')
