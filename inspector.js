@@ -4,10 +4,82 @@
   const fmt = n => n.toLocaleString('en-US');
   const mm = n => n.toFixed(1);
   const position = el('position'), play = el('play'), upload = el('design-file');
-  const stage = stitchStage(el('path'), document.querySelector('.scale span'));
+  const stage = stitchStage(el('path'), document.querySelector('.scale span'), el('loupe'));
   const defaults = ['#fff4ce','#ed805a','#7fd4bb','#181a16','#9eb6f1','#dda9cf','#f3c747'];
   let index, model, colors, field, turn, cursor, frame, activePass;
   let request = 0, playing = false, light = false;
+
+  // Analyze once per file or material change, independent of playback.
+  const categories = {
+    short: 'Short stitches',
+    jump: 'Long jumps',
+    dense: 'Stitches in dense areas',
+  };
+  let review, finding;
+  function inspect(key, number) {
+    stop();
+    const points = review[key].examples;
+    const entry = points[number];
+    if (key === 'jump') el('show-jumps').checked = true;
+    finding = {key, number, position:entry.index+1};
+    const amount = key === 'dense' ? entry.value + ' hits in 2 × 2 mm' : Number(entry.value.toFixed(2)) + ' mm';
+    el('location').textContent = categories[key] + ' · ' + amount + ' · command ' + fmt(finding.position) + ' · 12 mm detail';
+    el('another').hidden = points.length < 2;
+    el('another').textContent = 'Next example (' + (number+1) + '/' + points.length + ')';
+    el('finding').hidden = false;
+    seek(finding.position,true);
+    if (!number) {
+      position.focus({preventScroll:true});
+      el('path').scrollIntoView({block:'center', behavior:'instant'});
+    }
+  }
+  function analyze() {
+    finding = null;
+    el('finding').hidden = true;
+    review = StitchInsights.review(model.commands, {fabric:el('fabric').value, backing:el('backing').value});
+    const {shortMm, jumpMm, hits, windowMm} = review.limits;
+    const rules = {
+      short:'Under ' + shortMm + ' mm between needle drops',
+      jump:'More than ' + jumpMm + ' mm of continuous travel',
+      dense:hits + '+ needle drops in ' + windowMm + ' × ' + windowMm + ' mm',
+    };
+    for (const key of Object.keys(categories)) {
+      const {count,examples} = review[key];
+      el(key+'-count').textContent = fmt(count);
+      el(key+'-limit').textContent = rules[key];
+      el(key+'-view').disabled = !count;
+      el(key+'-view').textContent = examples.length ? 'Show on path' : 'None flagged';
+    }
+  }
+  for (const [id,choices] of [['fabric',StitchInsights.fabrics], ['backing',StitchInsights.backings]]) {
+    for (const [value,label] of Object.entries(choices)) el(id).add(new Option(label,value));
+    el(id).onchange = () => { analyze(); seek(cursor,true); };
+  }
+  for (const [key,title] of Object.entries(categories)) {
+    const box = document.createElement('div');
+    const count = document.createElement('span');
+    const heading = document.createElement('h3');
+    const rule = document.createElement('p');
+    const button = document.createElement('button');
+    count.id = key+'-count';
+    heading.textContent = title;
+    rule.id = key+'-limit';
+    rule.className = 'sub';
+    button.id = key+'-view';
+    button.type = 'button';
+    button.className = 'plain';
+    button.setAttribute('aria-label', 'Show on path · ' + title.toLowerCase());
+    button.setAttribute('aria-describedby',rule.id);
+    button.onclick = () => inspect(key,0);
+    box.append(count,heading,rule,button);
+    el('warnings').append(box);
+  }
+  el('another').onclick = () => inspect(finding.key, (finding.number+1) % review[finding.key].examples.length);
+  el('back-review').onclick = () => {
+    const target = el(finding.key+'-view');
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center',behavior:'instant'});
+  };
 
   function stop() {
     cancelAnimationFrame(frame);
@@ -37,6 +109,10 @@
     const {commands} = model;
     const end = Math.max(0, Math.min(value, commands.length));
     if (reset || end < cursor) stage.setup(field,light);
+    if (finding && finding.position !== end) {
+      finding = null;
+      el('finding').hidden = true;
+    }
     cursor = end;
     const current = commands[end-1];
     const pass = current?.color ?? 0;
@@ -49,7 +125,7 @@
     position.setAttribute('aria-valuetext', count + ', ' + command + ', command ' + fmt(end));
     el('previous').disabled = end === 0;
     el('next').disabled = end === commands.length;
-    stage.draw(commands, colors, end, el('show-jumps').checked);
+    stage.draw(commands, colors, end, el('show-jumps').checked, Boolean(finding));
     if (!playing || end === commands.length) stop();
   }
   function togglePlay() {
@@ -126,6 +202,7 @@
       button.addEventListener('click',() => { stop(); seek(at); });
       return button;
     }));
+    analyze();
     setup();
     el('import-note').textContent = '';
   }

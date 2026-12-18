@@ -28,3 +28,7 @@ The reader follows the [DST](https://edutechwiki.unige.ch/en/Embroidery_format_D
 The command slider counts needle drops separately from travel. The displayed dimensions span recorded positions, including jump endpoints. The initial file origin is included for an initial sewn segment. Centering and quarter turns move the path within a nominal rectangular stitch field. A border touch leaves no clearance. Verify the safe sewing area and trace on the actual machine.
 
 You can also select a stored or deflated ZIP. Its menu lists only DST and PES entries. The browser verifies the chosen entry’s size and CRC before parsing it in memory. Close ZIP releases the list and keeps the active design. Restore sample clears both. Limits are 256 entries, 32 MiB compressed, 64 MiB expanded, and 8 MiB per design. For encrypted, split, ZIP64 or older non-UTF-8 archives, open the individual designs instead.
+
+## Reading review hints
+
+Fabric and stabilizer change illustrative thresholds. Short stitches compare consecutive needle drops within a run. Jump length sums consecutive movement records, including direction changes. Density uses 2 × 2 mm windows stepped every millimeter. A needle drop in multiple flagged windows counts once. The review links up to 12 examples per category to their original command positions. These are prompts for a test sew, not machine instructions or pass/fail guarantees.

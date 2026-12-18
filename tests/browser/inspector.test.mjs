@@ -113,3 +113,29 @@ browserTest('a mixed ZIP offers only design files and retains the last playable 
   assert.equal(await page.locator('#member option').count(),0);
   assert.equal(await page.innerText('#design-name'),'dieline.dst');
 });
+
+browserTest('review hints change with stabilizer and seek to real commands without recounting jumps', async ({page}) => {
+  await open(page,'inspector.html');
+  await page.locator('#design-file').setInputFiles(testFile());
+  await page.getByRole('heading',{name:'first.dst'}).waitFor();
+  assert.match(await page.innerText('#jump-count'),/^1$/);
+  assert.match(await page.innerText('#short-count'),/^0$/);
+  await page.selectOption('#backing','cutaway');
+  assert.equal(await page.innerText('#jump-count'),'0');
+  assert.equal(await page.isDisabled('#jump-view'),true);
+  await page.selectOption('#fabric','knit');
+  assert.equal(await page.innerText('#jump-count'),'1');
+  await page.click('#jump-view');
+  assert.equal(await page.inputValue('#position'),'1');
+  assert.equal(await page.isChecked('#show-jumps'),true);
+  assert.match(await page.innerText('#finding'),/8.1 mm/);
+  assert.equal(await page.isVisible('#loupe'),true);
+  assert.equal(await page.getAttribute('#loupe','aria-label'),'12 mm detail around the selected command');
+  assert.equal(await page.innerText('#needle-count'),'0 / 2 stitches');
+  await page.click('#next');
+  assert.equal(await page.isVisible('#finding'),false);
+  assert.equal(await page.isVisible('#loupe'),false);
+  await page.click('#demo');
+  assert.equal(await page.isVisible('#finding'),false);
+  assert.equal(await page.locator('#fabric').inputValue(),'knit');
+});

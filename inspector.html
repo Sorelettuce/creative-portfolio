@@ -23,6 +23,7 @@
   <script src="stitch-path.js" defer></script>
   <script src="ridge-sample.js" defer></script>
   <script src="stitch-stage.js" defer></script>
+  <script src="stitch-insights.js" defer></script>
   <script src="inspector.js" defer></script>
 </head>
 <body>
@@ -64,10 +65,16 @@
         </div>
         <div class="board">
           <canvas id="path" role="img" aria-label="Embroidery path and rectangular stitch field"></canvas>
+          <canvas id="loupe" width="360" height="360" role="img" aria-label="12 mm detail around the selected command" hidden></canvas>
           <div class="scale" aria-hidden="true"><span></span>10 mm</div>
           <button id="cloth" type="button" aria-pressed="false">Light cloth</button>
         </div>
         <div class="transport">
+          <div id="finding" hidden>
+            <span id="location" role="status"></span>
+            <button type="button" id="another">Next example</button>
+            <button type="button" id="back-review">Back to review</button>
+          </div>
           <div class="meter"><label for="position" id="needle-count">Stitches</label><span id="command"></span></div>
           <input type="range" id="position" value="0" min="0" max="1">
           <div class="actions">
@@ -116,9 +123,23 @@
         </section>
       </aside>
     </div>
+    <section class="checks" aria-labelledby="check-heading">
+      <div class="check-head">
+        <div>
+          <p class="label green-label">Before the test sew</p>
+          <h2 id="check-heading">Points to review</h2>
+        </div>
+        <div class="profiles">
+          <label>Fabric<select id="fabric"></select></label>
+          <label>Stabilizer<select id="backing"></select></label>
+        </div>
+      </div>
+      <div id="warnings"></div>
+      <p class="sub">These screening limits are examples. Tie-offs and repeated passes may be intentional. Check a test sew on your material before starting a batch.</p>
+    </section>
     <details class="notes">
       <summary>How to read this preview</summary>
-      <p>The sample is a generated mountain motif. For a real file, the counter advances on needle drops. The timeline also includes jumps, color changes and explicit trims. At 1× it plays 350 commands per second. Use the arrow keys on the slider to step through one command at a time.</p>
+      <p>The sample is a generated mountain motif. For a real file, the counter advances on needle drops. The timeline also includes jumps, color changes and explicit trims. At 1× it plays 350 commands per second. Use the arrow keys on the slider to step through one command at a time. Each review example opens a 12 mm detail view centered on the selected command.</p>
       <p>The rectangle represents the usable stitch field in millimeters. Clearance includes recorded travel endpoints. Uncheck centering to put the file origin at the center of the field. Rotation and thread choices only change this preview. Check your actual clamps, field and machine trace before stitching.</p>
       <p>DST stops count as color changes. Machines may interpret consecutive jumps as trims. PES uses the embedded PEC preview palette when present. Compare colors with the design’s thread chart. Design limits are 8 MiB, 150,000 commands and 256 passes. A ZIP may contain up to 256 entries and occupy up to 32 MiB compressed or 64 MiB uncompressed.</p>
     </details>

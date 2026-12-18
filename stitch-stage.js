@@ -1,7 +1,7 @@
 (() => {
   // Retain completed thread segments on an offscreen surface. During playback
   // only the new stitches need to be drawn. A backward seek starts a new pass.
-  globalThis.stitchStage = (canvas, ruler) => {
+  globalThis.stitchStage = (canvas, ruler, loupe) => {
     const ctx = canvas.getContext('2d');
     const layer = document.createElement('canvas');
     const pen = layer.getContext('2d');
@@ -56,6 +56,52 @@
       pen.fillText(field.width + ' × ' + field.height + ' mm', cx, cy-fh/2-8);
       pen.lineCap = pen.lineJoin = 'round';
     }
+    // Redraw from the path rather than enlarging the pixels on the main canvas.
+    // Keep the same physical scale at every field size and angle.
+    function detail(commands, colors, end, travel, needleX, needleY) {
+      const lens = loupe.getContext('2d');
+      const size = loupe.width, center = size/2, unit = size/12;
+      loupe.classList.toggle('right', needleX < w/2);
+      lens.fillStyle = light ? '#fcfaf0' : '#1b2b26';
+      lens.fillRect(0,0,size,size);
+      lens.lineCap = 'round';
+      let [u,v] = map(0,0);
+      let x = (u-needleX)/scale, y = (v-needleY)/scale;
+      for (let i = 0; i < end; i++) {
+        const cmd = commands[i];
+        [u,v] = map(cmd.x,cmd.y);
+        const nextX = (u-needleX)/scale, nextY = (v-needleY)/scale;
+        const jump = cmd.kind === 'jump';
+        if ((cmd.kind === 'stitch' || (jump && travel)) &&
+            Math.min(x,nextX) <= 6.2 && Math.max(x,nextX) >= -6.2 &&
+            Math.min(y,nextY) <= 6.2 && Math.max(y,nextY) >= -6.2) {
+          lens.beginPath();
+          lens.setLineDash(jump ? [7,6] : []);
+          lens.moveTo(center+x*unit, center+y*unit);
+          lens.lineTo(center+nextX*unit, center+nextY*unit);
+          lens.strokeStyle = jump ? (light ? '#942f50' : '#f792b4') : colors[cmd.color];
+          lens.lineWidth = unit*(jump ? 0.08 : 0.24);
+          lens.stroke();
+          if (!jump) {
+            lens.beginPath();
+            lens.arc(center+nextX*unit, center+nextY*unit, 2.2,0,Math.PI*2);
+            lens.fillStyle = light ? '#181f19' : '#ffffff';
+            lens.fill();
+          }
+        }
+        x = nextX;
+        y = nextY;
+      }
+      lens.setLineDash([]);
+      lens.beginPath();
+      lens.arc(center,center,unit*0.54,0,Math.PI*2);
+      lens.lineWidth = 9;
+      lens.strokeStyle = '#101813';
+      lens.stroke();
+      lens.lineWidth = 5;
+      lens.strokeStyle = '#ffad6f';
+      lens.stroke();
+    }
     function draw(commands, colors, end, travel, mark = false) {
       if (end < drawn) throw new Error('Reset the stage before seeking backwards.');
       let [x,y] = drawn ? map(commands[drawn-1].x, commands[drawn-1].y) : map(0,0);
@@ -84,6 +130,8 @@
       drawn = end;
       ctx.setTransform(1,0,0,1,0,0);
       ctx.drawImage(layer,0,0);
+      loupe.hidden = !mark;
+      if (mark) detail(commands, colors, end, travel, x, y);
       if (end && (end !== commands.length || mark)) {
         ctx.scale(canvas.width/w,canvas.height/h);
         ctx.beginPath();

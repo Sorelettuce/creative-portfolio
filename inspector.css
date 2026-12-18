@@ -97,3 +97,31 @@ input[type=checkbox] { width:16px; height:16px; accent-color:#4a6b36; margin:0; 
   .show-travel { order:1; margin-left:0; min-height:32px; }
   #speed { margin-left:auto; }
 }
+
+.checks { margin-top:2.8rem; }
+.check-head,.profiles,#finding { display:flex; gap:1rem; align-items:center; }
+.check-head { justify-content:space-between; flex-wrap:wrap; }
+.checks h2 { margin-top:.4rem; font-size:clamp(1.7rem,2.6vw,2.4rem); }
+.profiles label { font-weight:700; font-size:.84rem; }
+.profiles select { display:block; width:100%; min-width:9rem; margin-top:.3rem; border:1px solid #bac2b3; border-radius:6px; padding:.5rem; background:#fffefa; color:var(--ink); font:600 .94rem var(--sans); }
+#warnings { display:grid; grid-template-columns:repeat(3,1fr); margin:1.25rem 0 .9rem; border-block:1px solid var(--line); }
+#warnings div { padding:1.2rem 1rem 1.1rem 0; }
+#warnings div + div { padding-left:1.5rem; border-left:1px solid var(--line); }
+#warnings span { font-weight:800; font-size:1.8rem; letter-spacing:-.05em; }
+#warnings h3 { font-size:1.05rem; margin-top:.16rem; letter-spacing:-.025em; }
+#warnings button { margin-top:.55rem; }
+#warnings button:disabled { color:var(--muted); text-decoration:none; }
+#finding { font-size:.82rem; gap:.6rem; color:#ffce97; margin-bottom:.8rem; flex-wrap:wrap; }
+#finding button { color:var(--green); text-decoration:underline; background:transparent; padding:0; border:none; }
+#location { margin-right:auto; }
+@media (max-width:660px) {
+  #warnings { display:block; }
+  #warnings div,#warnings div + div { padding:1rem 0; border-left:0; }
+  #warnings div + div { border-top:1px solid var(--line); }
+  #warnings span { float:right; margin-left:.5rem; }
+  .profiles { width:100%; }
+  .profiles label { flex:1; min-width:0; }
+  .profiles select { min-width:0; }
+}
+#loupe { position:absolute; width:clamp(96px,29%,184px); height:auto; border-radius:50%; border:3px solid #ffbb89; box-shadow:0 4px 12px #1118; top:14px; left:14px; pointer-events:none; }
+#loupe.right { left:auto; right:14px; }
