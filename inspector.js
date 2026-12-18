@@ -130,23 +130,75 @@
     el('import-note').textContent = '';
   }
 
+  let entries = [], selected = -1;
+  const picker = el('member');
+  function releaseZip() {
+    entries = [];
+    selected = -1;
+    picker.replaceChildren();
+    el('archive').hidden = true;
+  }
   function sample() {
     request++;
+    releaseZip();
     show(ridgeSample(), 'Ridgeline');
+  }
+  function problem(name,error) {
+    el('import-note').textContent = 'Could not open ' + name + '. ' + error.message + ' The previous design is still shown.';
+  }
+  async function choose(i) {
+    if (!entries[i]) return;
+    const ticket = ++request;
+    const entry = entries[i];
+    stop();
+    try {
+      const bytes = await entry.read();
+      if (ticket !== request) return;
+      show(StitchReader.parse(bytes,entry.name),entry.name.split('/').at(-1));
+      selected = i;
+      picker.selectedIndex = i;
+    } catch (error) {
+      if (ticket !== request) return;
+      picker.selectedIndex = selected;
+      problem(entry.name,error);
+    }
   }
   async function load(file) {
     const ticket = ++request;
     stop();
     try {
-      if (file.size > StitchReader.MAX_BYTES) throw new Error('Choose a file up to 8 MiB.');
+      const zipped = /\.zip$/i.test(file.name);
+      const limit = zipped ? StitchArchive.MAX_BYTES : StitchReader.MAX_BYTES;
+      if (file.size > limit) throw new Error('Choose a file up to ' + limit / 1048576 + ' MiB.');
       const bytes = await file.arrayBuffer();
       if (ticket !== request) return;
-      show(StitchReader.parse(bytes,file.name),file.name);
+      if (zipped) {
+        const next = StitchArchive.list(bytes);
+        releaseZip();
+        entries = next;
+        el('archive-name').textContent = entries.length === 1 ? '1 design in ZIP' : entries.length + ' designs in ZIP';
+        picker.replaceChildren(...entries.map(({name},i) => new Option(name, String(i))));
+        el('archive').hidden = false;
+        await choose(0);
+      } else {
+        show(StitchReader.parse(bytes,file.name),file.name);
+        releaseZip();
+      }
     } catch (error) {
-      if (ticket === request) el('import-note').textContent = 'Could not open ' + file.name + '. ' + error.message + ' The previous design is still shown.';
+      if (ticket === request) {
+        picker.selectedIndex = selected;
+        problem(file.name,error);
+      }
     }
   }
 
+  picker.onchange = () => choose(picker.selectedIndex);
+  el('close-archive').onclick = () => {
+    request++;
+    releaseZip();
+    el('import-note').textContent = '';
+    el('browse').focus();
+  };
   el('browse').onclick = () => upload.click();
   upload.onchange = () => {
     const file = upload.files[0];

@@ -92,3 +92,24 @@ browserTest('the inspector is reachable from the portfolio and both embroidery s
     assert.equal(await page.locator('a[href="inspector.html"]').count(),1);
   }
 });
+
+browserTest('a mixed ZIP offers only design files and retains the last playable path on error', async ({page}) => {
+  const {archive} = await import('../zip-fixture.mjs');
+  const buffer = Buffer.from(archive([
+    {name:'sample.pdf'}, {name:'A/main.dst',data:testFile().buffer,deflate:true},
+    {name:'B/bad.pes',data:'invalid'}, {name:'B/dieline.dst',data:testFile().buffer},
+  ]));
+  await open(page,'inspector.html');
+  await page.locator('#design-file').setInputFiles({name:'shop.zip',mimeType:'application/zip',buffer});
+  await page.getByRole('heading',{name:'main.dst'}).waitFor();
+  assert.deepEqual(await page.locator('#member option').allTextContents(),['A/main.dst','B/bad.pes','B/dieline.dst']);
+  await page.selectOption('#member','1');
+  await page.getByText(/Could not open B\/bad/).waitFor();
+  assert.equal(await page.innerText('#design-name'),'main.dst');
+  assert.equal(await page.inputValue('#member'),'0');
+  await page.selectOption('#member','2');
+  await page.getByRole('heading',{name:'dieline.dst'}).waitFor();
+  await page.click('#close-archive');
+  assert.equal(await page.locator('#member option').count(),0);
+  assert.equal(await page.innerText('#design-name'),'dieline.dst');
+});
