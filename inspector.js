@@ -102,9 +102,10 @@
     for (const [i, btn] of Array.from(list.children).entries()) {
       const hex = colors[i];
       btn.setAttribute('aria-pressed', String(i === pass));
+      if (btn.dataset.thread === hex) continue;
+      btn.dataset.thread = hex;
       btn.style.background = hex;
-      const [r,g,b] = hex.slice(1).match(/../g).map(v => parseInt(v,16));
-      btn.style.color = r*0.299 + g*0.587 + b*0.114 > 150 ? '#131911' : '#ffffff';
+      btn.style.color = swatchText(hex);
     }
     const current = list.children[pass];
     if (current.offsetLeft - list.offsetLeft < list.scrollLeft ||

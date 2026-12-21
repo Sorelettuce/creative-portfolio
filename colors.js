@@ -1,3 +1,17 @@
+function linearChannel(byte) {
+  const v = byte / 255;
+  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+}
+
+// Pick the higher contrast ratio without changing the actual thread color.
+function swatchText(hex) {
+  const [r, g, b] = hex.slice(1).match(/../g).map(v => linearChannel(parseInt(v, 16)));
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const black = (luminance + 0.05) / 0.05;
+  const white = 1.05 / (luminance + 0.05);
+  return black >= white ? '#000000' : '#ffffff';
+}
+
 // Accept canvas ImageData.data in sRGB. Return at most five dark-to-light swatches.
 function photoPalette(pixels, count = 5) {
   const limit = Math.min(5, Math.floor(count));
@@ -22,14 +36,9 @@ function photoPalette(pixels, count = 5) {
   }
 
   // OKLab gives a perceptual lightness and a distance for comparing colors.
-  function linear(byte) {
-    const v = byte / 255;
-    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  }
-
   const candidates = Array.from(bins.values(), bin => {
     const rgb = [bin.r, bin.g, bin.b].map(sum => Math.round(sum / bin.weight));
-    const [r, g, b] = rgb.map(linear);
+    const [r, g, b] = rgb.map(linearChannel);
     const l = Math.cbrt(0.41222147 * r + 0.53633254 * g + 0.05144599 * b);
     const m = Math.cbrt(0.21190350 * r + 0.68069955 * g + 0.10739696 * b);
     const s = Math.cbrt(0.08830246 * r + 0.28171884 * g + 0.62997870 * b);
