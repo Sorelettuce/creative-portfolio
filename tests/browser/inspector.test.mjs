@@ -242,3 +242,24 @@ browserTest('patch limits update the review and command links without resetting 
   await page.selectOption('#profile','material');
   assert.match(await page.innerText('#jump-limit'),/6 mm/);
 });
+
+browserTest('pass numbers stay readable on edited bright, dark and midtone threads', async ({page}) => {
+  await open(page,'inspector.html');
+  const active = page.locator('#spools [aria-pressed="true"]');
+  for (const hex of ['#00ff00','#ff0000','#808080','#757575','#000000','#ffffff','#0000ff']) {
+    await page.fill('#thread',hex);
+    const contrast = await active.evaluate(button => {
+      function luminance(rgb) {
+        const [r,g,b] = rgb.match(/\d+/g).map(value => {
+          const channel = Number(value)/255;
+          return channel <= 0.04045 ? channel/12.92 : ((channel+0.055)/1.055)**2.4;
+        });
+        return 0.2126*r + 0.7152*g + 0.0722*b;
+      }
+      const style = getComputedStyle(button);
+      const bg = luminance(style.backgroundColor), fg = luminance(style.color);
+      return (Math.max(bg,fg)+0.05)/(Math.min(bg,fg)+0.05);
+    });
+    assert.ok(contrast >= 4.5, hex + ' produced a contrast ratio of ' + contrast);
+  }
+});

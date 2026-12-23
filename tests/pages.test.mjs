@@ -144,3 +144,10 @@ test('the listing title explicitly requests text entry with the existing input l
   assert.match(field, /type="text"/);
   assert.match(field, /maxlength="160"/);
 });
+
+test('the browser-only listing form excludes draft text from native submissions if scripts fail', () => {
+  const form = read('commerce.html').match(/<form id="listing-demo">[\s\S]*?<\/form>/)?.[0];
+  assert.match(form, /id="demo-title"/);
+  assert.match(form, /id="demo-description"/);
+  assert.doesNotMatch(form, /<(?:input|textarea)\b[^>]*\sname\s*=/i);
+});

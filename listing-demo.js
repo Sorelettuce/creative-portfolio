@@ -6,15 +6,18 @@
   if (!form || !titleInput || !descriptionInput || !feedback) return;
 
   const patch = /\bpatch(?:es)?\b/i;
-  const backing = /\b(?:(?:iron(?:ed)?|sewn?)[ -]?on|hook[ -]+(?:back(?:ed|ing)|(?:and|&)[ -]+loop)|velcro|heat[ -]?seal(?:ed)?|(?:self[ -]?)?adhesive|peel[ -]+(?:and|&)[ -]+stick)\b/gi;
+  const backingName = /\b(?:(?:iron(?:ed)?|sewn?)[ -]?on|hook[ -]+(?:back(?:ed|ing)|(?:and|&)[ -]+loop)|velcro|heat[ -]?seal(?:ed)?|(?:self[ -]?)?adhesive|peel[ -]+(?:and|&)[ -]+stick)\b/;
+  // An exclusion can apply to the whole phrase, e.g. "no adhesive or iron-on".
+  const join = /\s+(?:backing\s+)?(?:and|or|nor)\s+/;
+  const backing = new RegExp(backingName.source + '(?:' + join.source + backingName.source + ')*', 'gi');
 
   function hasBacking(text) {
     for (const match of text.matchAll(backing)) {
       const before = text.slice(0, match.index);
       // Care warnings are not a description of the backing on offer.
-      if (/\b(?:not|no|never|don['’]t|cannot|can['’]t|without|avoid)(?:\s+(?:an?|the|be|use|to|for|suitable|available|ever|directly))*\s*$/i.test(before)) continue;
+      if (/\b(?:not|no|neither|never|don['’]t|cannot|can['’]t|without|avoid)(?:\s+(?:an?|the|be|use|to|for|suitable|available|ever|directly))*\s*$/i.test(before)) continue;
       const after = text.slice(match.index + match[0].length);
-      if (/^\s+(?:backing\s+)?(?:is\s+)?(?:unavailable|not\s+(?:included|available|offered|supported))/i.test(after)) continue;
+      if (/^\s+(?:backings?\s+)?(?:(?:is|are)\s+)?(?:unavailable|not\s+(?:included|available|offered|supported))/i.test(after)) continue;
       return true;
     }
     return false;
