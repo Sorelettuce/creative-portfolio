@@ -17,7 +17,7 @@ Use Node.js 24.8 or later. Run `npm ci`, `npx playwright install chromium` and `
 
 After changing an original patch photo, run `npm run thumbnails` with ImageMagick 7. For ImageMagick 6, set `MAGICK_BIN=convert`. Review the generated WebP sizes and shared JPEG alongside the originals. Keep the full-size photographs available in the lightbox.
 
-The review page requests exclusion from search results. Anyone with its URL can still open it. Confirm illustration, design and trademark permissions before distributing examples. The [private project notice](LICENSE) preserves third-party rights, including the [Manrope font license](manrope-license.txt).
+The review page requests exclusion from search results. Anyone with its URL can still open it. Confirm illustration, design and trademark permissions before distributing examples. The [copyright notice](LICENSE) preserves third-party rights, including the [Manrope font license](manrope-license.txt).
 
 ## Stitch inspector
 
