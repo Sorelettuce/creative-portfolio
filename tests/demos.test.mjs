@@ -217,3 +217,16 @@ test('heat seal, adhesive and peel-and-stick count, but warnings and exclusions 
     assert.match(check(text + warning)[0], /backing/i, warning);
   }
 });
+
+test('a shared exclusion covers both backing options but stops at a new offer', () => {
+  const check = listingChecker();
+  const text = sample + ' Width 3 inches. ';
+  for (const warning of ['No adhesive or iron-on backing.', 'Neither iron-on nor sew-on.',
+    'Iron-on and hook backing are not offered.', 'No sew-on backing or iron-on backing.']) {
+    assert.match(check(text + warning)[0], /backing/i, warning);
+  }
+  for (const offered of ['Iron-on or sew-on backing.', 'No adhesive or iron-on. Use sew-on.',
+    'No adhesive, sew-on only.', 'Neither adhesive nor heat seal, but hook backing is available.']) {
+    assert.deepEqual(check(text + offered), [], offered);
+  }
+});
